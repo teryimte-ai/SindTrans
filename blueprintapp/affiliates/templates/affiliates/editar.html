@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDTRANS | Editar Afiliado{% endblock %}
+
+{% block content %}
+<style>
+    .form-card-shell {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .form-card-header {
+        background: linear-gradient(90deg, #0f766e 0%, #0d6efd 100%);
+        color: #ffffff;
+        padding: 1.15rem 1.5rem;
+    }
+
+    .photo-studio-box {
+        background-color: #f1f5f9;
+        border: 2px dashed #93c5fd;
+        border-radius: 14px;
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .photo-preview-frame {
+        width: 170px;
+        height: 170px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 3px solid #0d6efd;
+        margin: 0 auto 1rem auto;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 16px rgba(13, 110, 253, 0.16);
+    }
+
+    .photo-preview-frame img,
+    .photo-preview-frame video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+</style>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="{{ url_for('bp_core.dashboard') }}">Panel</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('bp_affiliates.listar') }}">Afiliados</a></li>
+            <li class="breadcrumb-item active fw-semibold">Editar · {{ affiliate.internal_number }}</li>
+        </ol>
+    </nav>
+    <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>
+
+<div class="form-card-shell">
+    <div class="form-card-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-pencil-square fs-4"></i>
+            <div>
+                <h2 class="h5 fw-bold mb-0">Actualizar Ficha del Afiliado</h2>
+                <small class="opacity-75">Editando perfil de <strong>{{ affiliate.name }}</strong></small>
+            </div>
+        </div>
+        <span class="badge bg-white text-primary fw-bold px-3 py-2">{{ affiliate.internal_number }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('bp_affiliates.editar', affiliate_id=affiliate.id) }}" enctype="multipart/form-data" class="p-4">
+        <input type="hidden" name="photo_data" id="photo_data">
+        <input type="hidden" name="remove_photo" id="remove_photo" value="">
+        <canvas id="cameraCanvas" class="d-none"></canvas>
+
+        <div class="row g-4">
+            <!-- Columna Izquierda: Fotografía -->
+            <div class="col-lg-4">
+                <div class="photo-studio-box h-100 d-flex flex-column justify-content-center">
+                    <div class="fw-bold text-primary small text-uppercase mb-2">
+                        <i class="bi bi-camera-fill me-1"></i>Fotografía del Afiliado
+                    </div>
+
+                    <div class="photo-preview-frame" id="previewFrame">
+                        <div id="placeholderIcon" class="text-center text-muted {% if affiliate.photo_filename %}d-none{% endif %}">
+                            <i class="bi bi-person-bounding-box fs-1 text-primary opacity-50 d-block"></i>
+                            <span style="font-size: 0.74rem;">Sin fotografía</span>
+                        </div>
+                        <img
+                            id="photoPreviewImg"
+                            src="{{ url_for('static', filename='uploads/affiliates/' ~ affiliate.photo_filename) if affiliate.photo_filename else '' }}"
+                            class="{% if not affiliate.photo_filename %}d-none{% endif %}"
+                            alt="Fotografía actual"
+                        >
+                        <video id="cameraStream" class="d-none" autoplay playsinline></video>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <label for="photo_file" class="btn btn-outline-primary btn-sm fw-semibold mb-0">
+                            <i class="bi bi-upload me-1"></i>Cambiar foto desde equipo
+                        </label>
+                        <input
+                            type="file"
+                            class="d-none"
+                            id="photo_file"
+                            name="photo_file"
+                            accept="image/png, image/jpeg, image/webp"
+                        >
+
+                        <button type="button" id="btnOpenCamera" class="btn btn-primary btn-sm fw-semibold">
+                            <i class="bi bi-webcam-fill me-1"></i>Tomar nueva foto con cámara
+                        </button>
+
+                        <button type="button" id="btnCapturePhoto" class="btn btn-success btn-sm fw-semibold d-none">
+                            <i class="bi bi-camera me-1"></i>Capturar ahora
+                        </button>
+
+                        <button type="button" id="btnClearPhoto" class="btn btn-outline-danger btn-sm {% if not affiliate.photo_filename %}d-none{% endif %}">
+                            <i class="bi bi-trash me-1"></i>Eliminar fotografía
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Datos -->
+            <div class="col-lg-8">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="internal_number" class="form-label small fw-bold text-secondary">
+                            Número interno <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control text-uppercase"
+                            id="internal_number"
+                            name="internal_number"
+                            value="{{ affiliate.internal_number }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="document_id" class="form-label small fw-bold text-secondary">
+                            Cédula de Identidad <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control text-uppercase"
+                            id="document_id"
+                            name="document_id"
+                            value="{{ affiliate.document_id }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="affiliate_type" class="form-label small fw-bold text-secondary">
+                            Clasificación <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="affiliate_type" name="affiliate_type" required>
+                            <option value="PROPIETARIO" {% if affiliate.affiliate_type == 'PROPIETARIO' %}selected{% endif %}>Propietario</option>
+                            <option value="CHOFER" {% if affiliate.affiliate_type == 'CHOFER' %}selected{% endif %}>Chofer</option>
+                            <option value="AMBOS" {% if affiliate.affiliate_type == 'AMBOS' %}selected{% endif %}>Ambos</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-7">
+                        <label for="name" class="form-label small fw-bold text-secondary">
+                            Nombre completo <span class="text-danger">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="name"
+                            name="name"
+                            value="{{ affiliate.name }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="phone" class="form-label small fw-bold text-secondary">
+                            Teléfono / Celular
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="phone"
+                            name="phone"
+                            value="{{ affiliate.phone or '' }}"
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label for="address" class="form-label small fw-bold text-secondary">
+                            Dirección domiciliaria
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="address"
+                            name="address"
+                            value="{{ affiliate.address or '' }}"
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label for="observation" class="form-label small fw-bold text-secondary">
+                            Observaciones
+                        </label>
+                        <textarea
+                            class="form-control"
+                            id="observation"
+                            name="observation"
+                            rows="2"
+                        >{{ affiliate.observation or '' }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="registration_date" class="form-label small fw-bold text-secondary">
+                            Fecha de registro <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-primary"><i class="bi bi-calendar-check"></i></span>
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="registration_date"
+                                name="registration_date"
+                                value="{{ affiliate.registration_date.strftime('%Y-%m-%d') if affiliate.registration_date else '' }}"
+                                required
+                            >
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="role_id" class="form-label small fw-bold text-secondary">
+                            Rol en el sistema
+                        </label>
+                        {% set current_role_id = affiliate.user.role_id if affiliate.user else None %}
+                        <select class="form-select" id="role_id" name="role_id">
+                            {% for r in roles_list %}
+                                {% set label = r.description if r.description is defined and r.description else ('Rol #' ~ r.id) %}
+                                <option value="{{ r.id }}" {% if current_role_id == r.id or (not current_role_id and 'AFILIADO' in label|upper) %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="email" class="form-label small fw-bold text-secondary">
+                            Correo de acceso (Portal Afiliado)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-primary"><i class="bi bi-envelope"></i></span>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                placeholder="afiliado@sindtrans.bo"
+                                value="{{ affiliate.user.email if affiliate.user else '' }}"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="password" class="form-label small fw-bold text-secondary">
+                            {% if affiliate.user %}Nueva contraseña (opcional){% else %}Contraseña inicial{% endif %}
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-primary"><i class="bi bi-key"></i></span>
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                placeholder="{% if affiliate.user %}Dejar vacío para mantener{% else %}Crear contraseña{% endif %}"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="is_active"
+                                name="is_active"
+                                {% if affiliate.is_active %}checked{% endif %}
+                            >
+                            <label class="form-check-label small fw-semibold text-dark" for="is_active">
+                                Afiliado activo en el padrón sindical
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-light border px-4">Cancelar</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
+                <i class="bi bi-check-circle-fill me-1"></i>Guardar Cambios
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('photo_file');
+    const photoDataInput = document.getElementById('photo_data');
+    const removePhotoInput = document.getElementById('remove_photo');
+    const previewImg = document.getElementById('photoPreviewImg');
+    const placeholderIcon = document.getElementById('placeholderIcon');
+    const videoEl = document.getElementById('cameraStream');
+    const canvasEl = document.getElementById('cameraCanvas');
+    const btnOpenCamera = document.getElementById('btnOpenCamera');
+    const btnCapturePhoto = document.getElementById('btnCapturePhoto');
+    const btnClearPhoto = document.getElementById('btnClearPhoto');
+
+    let mediaStream = null;
+
+    function stopCamera() {
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        videoEl.classList.add('d-none');
+        btnCapturePhoto.classList.add('d-none');
+    }
+
+    function showImagePreview(src) {
+        stopCamera();
+        removePhotoInput.value = '';
+        previewImg.src = src;
+        previewImg.classList.remove('d-none');
+        placeholderIcon.classList.add('d-none');
+        btnClearPhoto.classList.remove('d-none');
+    }
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        photoDataInput.value = '';
+        const reader = new FileReader();
+        reader.onload = (ev) => showImagePreview(ev.target.result);
+        reader.readAsDataURL(file);
+    });
+
+    btnOpenCamera.addEventListener('click', async () => {
+        try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+            videoEl.srcObject = mediaStream;
+            videoEl.classList.remove('d-none');
+            previewImg.classList.add('d-none');
+            placeholderIcon.classList.add('d-none');
+            btnCapturePhoto.classList.remove('d-none');
+        } catch (err) {
+            alert('No se pudo acceder a la cámara. Verifica los permisos del navegador o selecciona una imagen desde tu equipo.');
+        }
+    });
+
+    btnCapturePhoto.addEventListener('click', () => {
+        if (!mediaStream) return;
+        canvasEl.width = videoEl.videoWidth || 480;
+        canvasEl.height = videoEl.videoHeight || 480;
+        const ctx = canvasEl.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        const dataUrl = canvasEl.toDataURL('image/jpeg', 0.88);
+        photoDataInput.value = dataUrl;
+        fileInput.value = '';
+        showImagePreview(dataUrl);
+    });
+
+    btnClearPhoto.addEventListener('click', () => {
+        stopCamera();
+        fileInput.value = '';
+        photoDataInput.value = '';
+        removePhotoInput.value = '1';
+        previewImg.src = '';
+        previewImg.classList.add('d-none');
+        placeholderIcon.classList.remove('d-none');
+        btnClearPhoto.classList.add('d-none');
+    });
+});
+</script>
+{% endblock %}

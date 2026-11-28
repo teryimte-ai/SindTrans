@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDTRANS | Afiliados{% endblock %}
+
+{% block content %}
+<style>
+    .module-header-banner {
+        background: linear-gradient(135deg, #0d6efd 0%, #1d4ed8 100%);
+        border-radius: 16px;
+        color: #ffffff;
+        box-shadow: 0 8px 24px rgba(13, 110, 253, 0.22);
+    }
+
+    .kpi-card-bootstrap {
+        background: #ffffff;
+        border: 1px solid #dbe3ee;
+        border-radius: 14px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card-bootstrap:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .table-card {
+        background: #ffffff;
+        border: 1px solid #dbe3ee;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .table-sind thead th {
+        background-color: #f1f5f9;
+        color: #334155;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid #cbd5e1;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.88rem;
+    }
+
+    .aff-photo-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #bfdbfe;
+        box-shadow: 0 2px 6px rgba(13, 110, 253, 0.15);
+    }
+
+    .aff-photo-fallback {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+        color: #1d4ed8;
+        font-weight: 700;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #bfdbfe;
+    }
+</style>
+
+<!-- Banner Superior del Módulo -->
+<div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.7);">
+                <li class="breadcrumb-item"><a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a></li>
+                <li class="breadcrumb-item active text-white fw-semibold" aria-current="page">Afiliados</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1">Padrón de Afiliados</h1>
+        <p class="mb-0 small opacity-75">Registro fotográfico, credenciales internas y clasificación de socios y choferes.</p>
+    </div>
+    <a href="{{ url_for('bp_affiliates.crear') }}" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 shadow-sm">
+        <i class="bi bi-person-plus-fill me-1"></i>Nuevo Afiliado
+    </a>
+</div>
+
+<!-- Tarjetas KPI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-bootstrap p-3 border-start border-4 border-primary">
+            <div class="text-muted small fw-semibold">Afiliados Activos</div>
+            <div class="fs-3 fw-bold text-primary">{{ counts.activos }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-bootstrap p-3 border-start border-4 border-info">
+            <div class="text-muted small fw-semibold">Propietarios / Ambos</div>
+            <div class="fs-3 fw-bold text-dark">{{ counts.propietarios }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-bootstrap p-3 border-start border-4 border-success">
+            <div class="text-muted small fw-semibold">Choferes / Ambos</div>
+            <div class="fs-3 fw-bold text-success">{{ counts.choferes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-bootstrap p-3 border-start border-4 border-secondary">
+            <div class="text-muted small fw-semibold">Total Padrón</div>
+            <div class="fs-3 fw-bold text-secondary">{{ counts.total }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros y Tabla -->
+<div class="table-card overflow-hidden">
+    <div class="p-3 border-bottom" style="background-color: #f8fafc;">
+        <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white text-primary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Buscar por N° interno, nombre, CI o celular..."
+                        value="{{ q }}"
+                    >
+                </div>
+            </div>
+            <div class="col-sm-4 col-md-3">
+                <select name="tipo" class="form-select form-select-sm">
+                    <option value="">Todos los tipos</option>
+                    <option value="PROPIETARIO" {% if tipo == 'PROPIETARIO' %}selected{% endif %}>Propietario</option>
+                    <option value="CHOFER" {% if tipo == 'CHOFER' %}selected{% endif %}>Chofer</option>
+                    <option value="AMBOS" {% if tipo == 'AMBOS' %}selected{% endif %}>Ambos</option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-md-2">
+                <select name="estado" class="form-select form-select-sm">
+                    <option value="">Todos los estados</option>
+                    <option value="activos" {% if estado == 'activos' %}selected{% endif %}>Activos</option>
+                    <option value="inactivos" {% if estado == 'inactivos' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                    Filtrar
+                </button>
+                {% if q or tipo or estado %}
+                <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-outline-secondary btn-sm" title="Limpiar">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0">
+            <thead>
+                <tr>
+                    <th>Foto</th>
+                    <th>N° Interno</th>
+                    <th>Afiliado</th>
+                    <th>CI / Documento</th>
+                    <th>Tipo</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aff in affiliates %}
+                <tr>
+                    <td>
+                        {% if aff.photo_filename %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/affiliates/' ~ aff.photo_filename) }}"
+                                alt="{{ aff.name }}"
+                                class="aff-photo-thumb"
+                            >
+                        {% else %}
+                            <span class="aff-photo-fallback">
+                                {{ aff.name[:2]|upper }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-bold">
+                            {{ aff.internal_number }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-dark">{{ aff.name }}</div>
+                        {% if aff.address %}
+                        <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ aff.address }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="fw-medium">{{ aff.document_id }}</td>
+                    <td>
+                        {% if aff.affiliate_type == 'PROPIETARIO' %}
+                            <span class="badge text-bg-primary">Propietario</span>
+                        {% elif aff.affiliate_type == 'CHOFER' %}
+                            <span class="badge text-bg-info text-white">Chofer</span>
+                        {% else %}
+                            <span class="badge text-bg-indigo" style="background-color:#4f46e5;">Ambos</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ aff.phone or '—' }}</td>
+                    <td>
+                        {% if aff.is_active %}
+                            <span class="badge rounded-pill text-bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a
+                                    href="{{ url_for('bp_affiliates.editar', affiliate_id=aff.id) }}"
+                                    class="btn btn-outline-primary"
+                                    title="Editar afiliado"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('bp_affiliates.toggle_estado', affiliate_id=aff.id) }}"
+                                    class="d-inline"
+                                    data-nombre="{{ aff.name }}"
+                                    onsubmit="return confirm('¿Cambiar el estado de ' + this.dataset.nombre + '?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn {% if aff.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                        title="{% if aff.is_active %}Desactivar{% else %}Activar{% endif %}"
+                                    >
+                                        <i class="bi {% if aff.is_active %}bi-person-x-fill{% else %}bi-person-check-fill{% endif %}"></i>
+                                    </button>
+                                </form>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('bp_affiliates.eliminar', affiliate_id=aff.id) }}"
+                                    class="d-inline"
+                                    data-nombre="{{ aff.name }}"
+                                    onsubmit="return confirm('¿Eliminar permanentemente al afiliado ' + this.dataset.nombre + '? Esta acción no se puede deshacer.');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-danger"
+                                        title="Eliminar afiliado"
+                                    >
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-2 d-block mb-2 text-primary opacity-50"></i>
+                        No se encontraron afiliados registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

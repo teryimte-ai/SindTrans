@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINDTRANS | Iniciar Sesión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sind-blue-dark: #0a2d6e;
+            --sind-blue-mid: #124ea8;
+            --sind-blue-bright: #1c6ef2;
+            --sind-btn: #1864e0;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(circle at 12% 15%, rgba(28, 110, 242, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 88% 85%, rgba(10, 45, 110, 0.12) 0%, transparent 45%),
+                #f1f5f9;
+            color: #1e293b;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(10, 45, 110, 0.1);
+            overflow: hidden;
+        }
+
+        .login-top-bar {
+            height: 5px;
+            background: linear-gradient(90deg, var(--sind-blue-dark), var(--sind-btn), var(--sind-blue-bright));
+        }
+
+        .brand-logo-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--sind-btn), var(--sind-blue-bright));
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            box-shadow: 0 6px 16px rgba(24, 100, 224, 0.25);
+        }
+
+        .portal-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--sind-btn);
+            text-transform: uppercase;
+        }
+
+        .input-group-custom {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
+
+        .input-group-custom:focus-within {
+            border-color: var(--sind-btn);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(24, 100, 224, 0.14);
+        }
+
+        .input-group-custom .input-group-text {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding-left: 0.9rem;
+            padding-right: 0.55rem;
+        }
+
+        .input-group-custom .form-control {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0.72rem 0.65rem;
+            font-size: 0.94rem;
+            color: #0f172a;
+        }
+
+        .btn-login {
+            background: linear-gradient(90deg, var(--sind-btn), var(--sind-blue-bright));
+            border: none;
+            border-radius: 10px;
+            padding: 0.78rem 1.25rem;
+            font-weight: 600;
+            font-size: 0.96rem;
+            box-shadow: 0 8px 20px rgba(24, 100, 224, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-login:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(24, 100, 224, 0.35);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-top-bar"></div>
+        <div class="p-4 p-sm-5">
+            <!-- Cabecera de marca -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none d-flex align-items-center gap-2">
+                    <span class="brand-logo-box">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </span>
+                    <div class="lh-1">
+                        <div class="fw-bold text-dark fs-6">SINDTRANS</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Gestión sindical</small>
+                    </div>
+                </a>
+                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none small text-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Inicio
+                </a>
+            </div>
+
+            <!-- Título -->
+            <div class="portal-tag mb-1">Portal Administrativo</div>
+            <h1 class="h3 fw-bold mb-1" style="color: #0f172a;">Bienvenido de nuevo</h1>
+            <p class="text-muted small mb-4">Ingresa tus credenciales para acceder al sistema.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Formulario -->
+            <form method="POST" action="{{ url_for('bp_auth.login') }}">
+                <div class="mb-3">
+                    <label for="identifier" class="form-label small fw-semibold text-secondary">
+                        Correo electrónico
+                    </label>
+                    <div class="input-group input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="identifier"
+                            name="identifier"
+                            placeholder="admin@sindtrans.bo"
+                            required
+                            autofocus
+                        >
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label small fw-semibold text-secondary">
+                        Contraseña
+                    </label>
+                    <div class="input-group input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            placeholder="••••••••••••"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="btn btn-link text-secondary px-3"
+                            id="togglePassword"
+                            aria-label="Mostrar contraseña"
+                        >
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-4 small">
+                    <div class="form-check m-0">
+                        <input class="form-check-input" type="checkbox" id="remember" name="remember" checked>
+                        <label class="form-check-label text-secondary" for="remember">
+                            Recordarme
+                        </label>
+                    </div>
+                    <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none fw-medium" style="color: var(--sind-btn);">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login w-100 text-white">
+                    Iniciar sesión <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </form>
+
+            <!-- Pie del panel -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top small text-muted" style="font-size: 0.75rem;">
+                <span><i class="bi bi-shield-check me-1"></i>Acceso seguro y protegido</span>
+                <span>¿Necesitas ayuda? <strong class="text-dark fw-semibold">Contacta al administrador</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const toggleBtn = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const toggleIcon = document.getElementById('toggleIcon');
+
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SINDTRANS - Gestión Sindical{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --menu-bg-top: #091e3a;
+            --menu-bg-bottom: #102e5a;
+            --menu-hover: rgba(255, 255, 255, 0.08);
+            --menu-active: #0d6efd;
+            --workspace-bg: #eef2f7;
+            --topbar-bg: #ffffff;
+            --sind-navy: #0a2d6e;
+            --sind-primary: #0d6efd;
+            --sidebar-width: 256px;
+        }
+
+        body {
+            background-color: var(--workspace-bg);
+            color: #1e293b;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* --- Landing pública --- */
+        .navbar-public {
+            background: linear-gradient(90deg, #091e3a 0%, #124ea8 60%, #0d6efd 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        /* --- Layout App --- */
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Menú Lateral con su propia identidad cromática */
+        .sidebar-panel {
+            width: var(--sidebar-width);
+            flex-shrink: 0;
+            background: linear-gradient(180deg, var(--menu-bg-top) 0%, var(--menu-bg-bottom) 100%);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 18px rgba(9, 30, 58, 0.16);
+        }
+
+        .brand-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0d6efd, #38bdf8);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+        }
+
+        .sidebar-section-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            color: #93c5fd;
+            text-transform: uppercase;
+            padding: 0 0.75rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.62rem 0.85rem;
+            border-radius: 10px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            transition: all 0.18s ease;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--menu-hover);
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+
+        .sidebar-link.active {
+            background: linear-gradient(90deg, #0d6efd 0%, #2563eb 100%);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+        }
+
+        .sidebar-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.16rem 0.52rem;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        .sidebar-link.active .sidebar-badge {
+            background-color: #ffffff;
+            color: #0d6efd;
+        }
+
+        .help-card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .avatar-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #0d6efd, #1d4ed8);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .main-column {
+            flex-grow: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar con acento superior Bootstrap Primary */
+        .topbar-app {
+            background: var(--topbar-bg);
+            border-top: 3px solid var(--sind-primary);
+            border-bottom: 1px solid #dbe3ee;
+            padding: 0.72rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .topbar-search {
+            max-width: 400px;
+            width: 100%;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0.32rem 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .topbar-search:focus-within {
+            background-color: #ffffff;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+        }
+
+        .topbar-search input {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            font-size: 0.86rem;
+            padding: 0.15rem;
+        }
+
+        .topbar-search input:focus {
+            box-shadow: none;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set badges = sidebar_badges|default({}) %}
+
+    {% if current_user.is_authenticated %}
+    <div class="app-shell">
+        <!-- Sidebar Fijo (Escritorio) -->
+        <aside class="sidebar-panel p-3">
+            <div>
+                <a href="{{ url_for('bp_affiliates.mi_perfil') if is_affiliate_user else url_for('bp_core.index') }}" class="text-decoration-none d-flex align-items-center gap-2 px-2 mb-4">
+                    <span class="brand-box">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </span>
+                    <div class="lh-1">
+                        <div class="fw-bold fs-6 text-white">
+                            SINDI<span style="color: #60a5fa;">TRANS</span>
+                        </div>
+                        <small style="font-size: 0.72rem; color: #93c5fd;">
+                            {{ 'Portal del Afiliado' if is_affiliate_user else 'Gestión sindical' }}
+                        </small>
+                    </div>
+                </a>
+
+                {% if is_affiliate_user %}
+                    <div class="sidebar-section-title">Mi cuenta sindical</div>
+                    <nav>
+                        <a href="{{ url_for('bp_affiliates.mi_perfil') }}" class="sidebar-link {% if request.endpoint == 'bp_affiliates.mi_perfil' %}active{% endif %}">
+                            <span><i class="bi bi-person-badge-fill me-2"></i>Mi Perfil y Rutas</span>
+                        </a>
+                    </nav>
+                {% else %}
+                    <div class="sidebar-section-title">Menú principal</div>
+                    <nav>
+                        <a href="{{ url_for('bp_core.dashboard') }}" class="sidebar-link {% if request.endpoint == 'bp_core.dashboard' %}active{% endif %}">
+                            <span><i class="bi bi-speedometer2 me-2"></i>Panel de Control</span>
+                        </a>
+                        <a href="{{ url_for('bp_affiliates.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_affiliates' %}active{% endif %}">
+                            <span><i class="bi bi-people-fill me-2"></i>Afiliados</span>
+                            {% if badges.get('affiliates') is not none %}
+                                <span class="sidebar-badge">{{ badges.get('affiliates') }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('bp_vehicles.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_vehicles' %}active{% endif %}">
+                            <span><i class="bi bi-bus-front me-2"></i>Vehículos</span>
+                        </a>
+                        <a href="{{ url_for('bp_routes.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_routes' %}active{% endif %}">
+                            <span><i class="bi bi-signpost-split-fill me-2"></i>Rutas</span>
+                        </a>
+                        <a href="{{ url_for('bp_contributions.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_contributions' %}active{% endif %}">
+                            <span><i class="bi bi-wallet2 me-2"></i>Aportes</span>
+                        </a>
+                        <a href="{{ url_for('bp_dispatches.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_dispatches' %}active{% endif %}">
+                            <span><i class="bi bi-file-earmark-text-fill me-2"></i>Hojas de ruta</span>
+                        </a>
+                        <a href="{{ url_for('bp_sanctions.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_sanctions' %}active{% endif %}">
+                            <span><i class="bi bi-exclamation-octagon-fill me-2"></i>Sanciones</span>
+                            {% if badges.get('sanctions') %}
+                                <span class="sidebar-badge">{{ badges.get('sanctions') }}</span>
+                            {% endif %}
+                        </a>
+                    </nav>
+                {% endif %}
+            </div>
+
+            <!-- Pie del Sidebar -->
+            <div class="pt-3">
+                {% if not is_affiliate_user %}
+                <div class="help-card mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-shield-check text-info"></i>
+                        <span class="fw-semibold small text-white">Guía Operativa</span>
+                    </div>
+                    <p class="mb-2" style="font-size: 0.75rem; line-height: 1.35; color: #cbd5e1;">
+                        Consulta los módulos y flujo del sindicato.
+                    </p>
+                    <a href="{{ url_for('bp_core.index') }}#modulos" class="text-decoration-none fw-semibold text-info" style="font-size: 0.78rem;">
+                        Ver documentación <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px solid rgba(255,255,255,0.12);">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span class="avatar-circle">
+                            {{ (current_user.first_name[:1] ~ current_user.last_name[:1])|upper }}
+                        </span>
+                        <div class="lh-sm text-truncate">
+                            <div class="fw-semibold text-truncate text-white" style="font-size: 0.82rem;">
+                                {{ current_user.first_name }} {{ current_user.last_name }}
+                            </div>
+                            <small style="font-size: 0.72rem; color: #93c5fd;">
+                                {{ current_user.role.description if current_user.role else 'Afiliado' }}
+                            </small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-sm btn-outline-light border-0" title="Cerrar sesión">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Offcanvas Sidebar Móvil -->
+        <div class="offcanvas offcanvas-start text-bg-dark" style="background: #091e3a !important;" tabindex="-1" id="mobileSidebar">
+            <div class="offcanvas-header border-bottom border-secondary">
+                <span class="fw-bold">SINDI<span style="color: #60a5fa;">TRANS</span></span>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            </div>
+            <div class="offcanvas-body">
+                {% if is_affiliate_user %}
+                    <a href="{{ url_for('bp_affiliates.mi_perfil') }}" class="sidebar-link active">Mi Perfil y Rutas</a>
+                {% else %}
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="sidebar-link {% if request.endpoint == 'bp_core.dashboard' %}active{% endif %}">Panel de Control</a>
+                    <a href="{{ url_for('bp_affiliates.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_affiliates' %}active{% endif %}">Afiliados</a>
+                    <a href="{{ url_for('bp_vehicles.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_vehicles' %}active{% endif %}">Vehículos</a>
+                    <a href="{{ url_for('bp_routes.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_routes' %}active{% endif %}">Rutas</a>
+                    <a href="{{ url_for('bp_contributions.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_contributions' %}active{% endif %}">Aportes</a>
+                    <a href="{{ url_for('bp_dispatches.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_dispatches' %}active{% endif %}">Hojas de ruta</a>
+                    <a href="{{ url_for('bp_sanctions.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_sanctions' %}active{% endif %}">Sanciones</a>
+                {% endif %}
+                <hr class="border-secondary">
+                <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-danger btn-sm w-100">Cerrar sesión</a>
+            </div>
+        </div>
+
+        <!-- Columna Derecha -->
+        <div class="main-column">
+            <header class="topbar-app d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2 flex-grow-1">
+                    <button class="btn btn-outline-primary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    {% if not is_affiliate_user %}
+                    <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" class="topbar-search">
+                        <i class="bi bi-search text-primary small"></i>
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Buscar afiliado por nombre, CI o N° interno..."
+                            value="{{ request.args.get('q', '') }}"
+                        >
+                    </form>
+                    {% else %}
+                    <span class="fw-semibold text-primary small">
+                        <i class="bi bi-person-badge me-1"></i>Portal Personal del Afiliado
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-none d-md-inline-flex align-items-center px-3 py-2 rounded-pill">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        {{ stats.today_label if stats is defined and stats.today_label else 'Gestión 2026' }}
+                    </span>
+                    {% if not is_affiliate_user %}
+                    <a href="{{ url_for('bp_sanctions.listar') }}" class="btn btn-light border btn-sm rounded-circle" title="Alertas y sanciones">
+                        <i class="bi bi-bell-fill text-primary"></i>
+                    </a>
+                    {% endif %}
+                    <span class="avatar-circle">
+                        {{ (current_user.first_name[:1] ~ current_user.last_name[:1])|upper }}
+                    </span>
+                </div>
+            </header>
+
+            <div class="px-4 pt-3">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show py-2 px-3 small mb-0 shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <main class="flex-grow-1 p-4">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Vista Pública -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-public shadow-sm py-2">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0" href="{{ url_for('bp_core.index') }}">
+                <span class="brand-box" style="background:#fff;color:var(--sind-navy);">
+                    <i class="bi bi-bus-front-fill"></i>
+                </span>
+                <span>SINDTRANS</span>
+            </a>
+            <div class="ms-auto">
+                <a class="btn btn-light fw-semibold px-3 rounded-3" style="color:var(--sind-navy);" href="{{ url_for('bp_auth.login') }}">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show py-2 px-3 small" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="flex-grow-1">
+        {% block public_content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-top text-muted text-center py-3 mt-5">
+        <div class="container small">
+            &copy; 2026 <strong style="color: var(--sind-navy);">SINDTRANS</strong> — Sistema Web para el Registro y Control de Afiliados en un Sindicato de Minibuses
+        </div>
+    </footer>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
