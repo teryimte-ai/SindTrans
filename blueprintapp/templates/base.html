@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,27 +8,79 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --menu-bg-top: #091e3a;
-            --menu-bg-bottom: #102e5a;
-            --menu-hover: rgba(255, 255, 255, 0.08);
-            --menu-active: #0d6efd;
-            --workspace-bg: #eef2f7;
-            --topbar-bg: #ffffff;
-            --sind-navy: #0a2d6e;
-            --sind-primary: #0d6efd;
-            --sidebar-width: 256px;
+            --bg-canvas: #0b1120;         /* Fondo principal profundo */
+            --bg-sidebar-top: #070d19;    /* Cabecera sidebar */
+            --bg-sidebar-bot: #0f172a;    /* Base sidebar */
+            --bg-card: #131c31;           /* Tarjetas y topbar */
+            --bg-elevated: #1b2640;       /* Elementos elevados */
+            --bg-input: #090e1a;          /* Campos de formulario */
+            --border-subtle: #24324d;     /* Bordes estructurales */
+            --border-input: #334155;      /* Bordes visibles de inputs */
+            --text-main: #f1f5f9;         /* Texto primario */
+            --text-muted: #94a3b8;        /* Texto secundario */
+            --text-placeholder: #64748b;  /* Sugerencias en campos */
+            --sind-primary: #3b82f6;
+            --sidebar-width: 260px;
         }
 
         body {
-            background-color: var(--workspace-bg);
-            color: #1e293b;
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* --- Landing pública --- */
+        /* ============================================================
+           ESTILOS GLOBALES DE FORMULARIOS (Claridad en todos los campos)
+           ============================================================ */
+        .form-control,
+        .form-select {
+            background-color: var(--bg-input) !important;
+            border: 1.5px solid var(--border-input) !important;
+            border-radius: 10px;
+            color: var(--text-main) !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control::placeholder,
+        textarea.form-control::placeholder {
+            color: var(--text-placeholder) !important;
+            font-style: italic;
+            opacity: 1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0f172a !important;
+            border-color: var(--sind-primary) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+            outline: none;
+        }
+
+        .input-group-text {
+            background-color: var(--bg-elevated) !important;
+            border: 1.5px solid var(--border-input) !important;
+            color: #60a5fa !important;
+        }
+
+        /* --- Landing pública oscura --- */
         .navbar-public {
-            background: linear-gradient(90deg, #091e3a 0%, #124ea8 60%, #0d6efd 100%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            background: linear-gradient(90deg, #070d19 0%, #131c31 60%, #172554 100%);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .btn-public-login {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-public-login:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
         }
 
         /* --- Layout App --- */
@@ -37,12 +89,13 @@
             min-height: 100vh;
         }
 
-        /* Menú Lateral con su propia identidad cromática */
+        /* Menú Lateral */
         .sidebar-panel {
             width: var(--sidebar-width);
             flex-shrink: 0;
-            background: linear-gradient(180deg, var(--menu-bg-top) 0%, var(--menu-bg-bottom) 100%);
-            color: #e2e8f0;
+            background: linear-gradient(180deg, var(--bg-sidebar-top) 0%, var(--bg-sidebar-bot) 100%);
+            border-right: 1px solid var(--border-subtle);
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -50,27 +103,27 @@
             top: 0;
             height: 100vh;
             overflow-y: auto;
-            box-shadow: 4px 0 18px rgba(9, 30, 58, 0.16);
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
         }
 
         .brand-box {
             width: 38px;
             height: 38px;
             border-radius: 10px;
-            background: linear-gradient(135deg, #0d6efd, #38bdf8);
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
             color: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 1.15rem;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
         }
 
         .sidebar-section-title {
             font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 0.09em;
-            color: #93c5fd;
+            color: #60a5fa;
             text-transform: uppercase;
             padding: 0 0.75rem;
             margin-bottom: 0.55rem;
@@ -80,27 +133,27 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.62rem 0.85rem;
+            padding: 0.65rem 0.85rem;
             border-radius: 10px;
-            color: #cbd5e1;
+            color: #94a3b8;
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 500;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.28rem;
             transition: all 0.18s ease;
         }
 
         .sidebar-link:hover {
-            background-color: var(--menu-hover);
-            color: #ffffff;
+            background-color: rgba(59, 130, 246, 0.12);
+            color: #f8fafc;
             transform: translateX(2px);
         }
 
         .sidebar-link.active {
-            background: linear-gradient(90deg, #0d6efd 0%, #2563eb 100%);
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
             color: #ffffff;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
         }
 
         .sidebar-badge {
@@ -108,28 +161,30 @@
             font-weight: 700;
             padding: 0.16rem 0.52rem;
             border-radius: 999px;
-            background-color: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.35);
         }
 
         .sidebar-link.active .sidebar-badge {
-            background-color: #ffffff;
-            color: #0d6efd;
+            background-color: #0b1120;
+            color: #60a5fa;
+            border-color: transparent;
         }
 
         .help-card {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             padding: 0.9rem;
-            color: #e2e8f0;
+            color: var(--text-main);
         }
 
         .avatar-circle {
             width: 36px;
             height: 36px;
             border-radius: 999px;
-            background: linear-gradient(135deg, #0d6efd, #1d4ed8);
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: #ffffff;
             font-weight: 700;
             font-size: 0.82rem;
@@ -137,7 +192,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            border: 2px solid rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(96, 165, 250, 0.35);
         }
 
         .main-column {
@@ -145,49 +200,75 @@
             min-width: 0;
             display: flex;
             flex-direction: column;
+            background-color: var(--bg-canvas);
         }
 
-        /* Topbar con acento superior Bootstrap Primary */
+        /* Topbar oscura */
         .topbar-app {
-            background: var(--topbar-bg);
+            background: var(--bg-card);
             border-top: 3px solid var(--sind-primary);
-            border-bottom: 1px solid #dbe3ee;
+            border-bottom: 1px solid var(--border-subtle);
             padding: 0.72rem 1.5rem;
             position: sticky;
             top: 0;
             z-index: 20;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
         }
 
+        /* Buscador global en topbar con borde visible */
         .topbar-search {
-            max-width: 400px;
+            max-width: 420px;
             width: 100%;
-            background-color: #f1f5f9;
-            border: 1px solid #cbd5e1;
+            background-color: var(--bg-input);
+            border: 1.5px solid var(--border-input);
             border-radius: 10px;
-            padding: 0.32rem 0.75rem;
+            padding: 0.32rem 0.8rem;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .topbar-search:focus-within {
-            background-color: #ffffff;
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+            background-color: #0f172a;
+            border-color: var(--sind-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
         }
 
         .topbar-search input {
-            border: none;
-            background: transparent;
-            box-shadow: none;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            color: var(--text-main) !important;
             font-size: 0.86rem;
             padding: 0.15rem;
         }
 
-        .topbar-search input:focus {
-            box-shadow: none;
+        .topbar-search input::placeholder {
+            color: var(--text-placeholder) !important;
+            font-style: italic;
+        }
+
+        .btn-topbar-icon {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-input);
+            color: #60a5fa;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-topbar-icon:hover {
+            background-color: #243354;
+            color: #93c5fd;
+        }
+
+        .footer-dark {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
         }
 
         @media (max-width: 991.98px) {
@@ -213,7 +294,7 @@
                         <div class="fw-bold fs-6 text-white">
                             SINDI<span style="color: #60a5fa;">TRANS</span>
                         </div>
-                        <small style="font-size: 0.72rem; color: #93c5fd;">
+                        <small style="font-size: 0.72rem; color: #94a3b8;">
                             {{ 'Portal del Afiliado' if is_affiliate_user else 'Gestión sindical' }}
                         </small>
                     </div>
@@ -268,16 +349,16 @@
                         <i class="bi bi-shield-check text-info"></i>
                         <span class="fw-semibold small text-white">Guía Operativa</span>
                     </div>
-                    <p class="mb-2" style="font-size: 0.75rem; line-height: 1.35; color: #cbd5e1;">
+                    <p class="mb-2" style="font-size: 0.75rem; line-height: 1.35; color: var(--text-muted);">
                         Consulta los módulos y flujo del sindicato.
                     </p>
-                    <a href="{{ url_for('bp_core.index') }}#modulos" class="text-decoration-none fw-semibold text-info" style="font-size: 0.78rem;">
+                    <a href="{{ url_for('bp_core.index') }}#modulos" class="text-decoration-none fw-semibold" style="font-size: 0.78rem; color: #60a5fa;">
                         Ver documentación <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
                 {% endif %}
 
-                <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px solid rgba(255,255,255,0.12);">
+                <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px solid var(--border-subtle);">
                     <div class="d-flex align-items-center gap-2 min-w-0">
                         <span class="avatar-circle">
                             {{ (current_user.first_name[:1] ~ current_user.last_name[:1])|upper }}
@@ -286,12 +367,12 @@
                             <div class="fw-semibold text-truncate text-white" style="font-size: 0.82rem;">
                                 {{ current_user.first_name }} {{ current_user.last_name }}
                             </div>
-                            <small style="font-size: 0.72rem; color: #93c5fd;">
+                            <small style="font-size: 0.72rem; color: #60a5fa;">
                                 {{ current_user.role.description if current_user.role else 'Afiliado' }}
                             </small>
                         </div>
                     </div>
-                    <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-sm btn-outline-light border-0" title="Cerrar sesión">
+                    <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-sm btn-outline-danger border-0" title="Cerrar sesión">
                         <i class="bi bi-box-arrow-right"></i>
                     </a>
                 </div>
@@ -299,9 +380,9 @@
         </aside>
 
         <!-- Offcanvas Sidebar Móvil -->
-        <div class="offcanvas offcanvas-start text-bg-dark" style="background: #091e3a !important;" tabindex="-1" id="mobileSidebar">
-            <div class="offcanvas-header border-bottom border-secondary">
-                <span class="fw-bold">SINDI<span style="color: #60a5fa;">TRANS</span></span>
+        <div class="offcanvas offcanvas-start" style="background-color: var(--bg-sidebar-top); color: var(--text-main); border-right: 1px solid var(--border-subtle);" tabindex="-1" id="mobileSidebar">
+            <div class="offcanvas-header" style="border-bottom: 1px solid var(--border-subtle);">
+                <span class="fw-bold text-white">SINDI<span style="color: #60a5fa;">TRANS</span></span>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
             </div>
             <div class="offcanvas-body">
@@ -316,7 +397,7 @@
                     <a href="{{ url_for('bp_dispatches.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_dispatches' %}active{% endif %}">Hojas de ruta</a>
                     <a href="{{ url_for('bp_sanctions.listar') }}" class="sidebar-link {% if request.blueprint == 'bp_sanctions' %}active{% endif %}">Sanciones</a>
                 {% endif %}
-                <hr class="border-secondary">
+                <hr style="border-color: var(--border-subtle);">
                 <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-danger btn-sm w-100">Cerrar sesión</a>
             </div>
         </div>
@@ -325,12 +406,12 @@
         <div class="main-column">
             <header class="topbar-app d-flex align-items-center justify-content-between gap-3">
                 <div class="d-flex align-items-center gap-2 flex-grow-1">
-                    <button class="btn btn-outline-primary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
-                        <i class="bi bi-list"></i>
+                    <button class="btn btn-topbar-icon btn-sm d-lg-none rounded-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                        <i class="bi bi-list fs-5"></i>
                     </button>
                     {% if not is_affiliate_user %}
                     <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" class="topbar-search">
-                        <i class="bi bi-search text-primary small"></i>
+                        <i class="bi bi-search small" style="color: #60a5fa;"></i>
                         <input
                             type="text"
                             name="q"
@@ -340,20 +421,20 @@
                         >
                     </form>
                     {% else %}
-                    <span class="fw-semibold text-primary small">
+                    <span class="fw-semibold small" style="color: #60a5fa;">
                         <i class="bi bi-person-badge me-1"></i>Portal Personal del Afiliado
                     </span>
                     {% endif %}
                 </div>
 
                 <div class="d-flex align-items-center gap-3">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-none d-md-inline-flex align-items-center px-3 py-2 rounded-pill">
+                    <span class="badge d-none d-md-inline-flex align-items-center px-3 py-2 rounded-pill" style="background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);">
                         <i class="bi bi-calendar3 me-1"></i>
                         {{ stats.today_label if stats is defined and stats.today_label else 'Gestión 2026' }}
                     </span>
                     {% if not is_affiliate_user %}
-                    <a href="{{ url_for('bp_sanctions.listar') }}" class="btn btn-light border btn-sm rounded-circle" title="Alertas y sanciones">
-                        <i class="bi bi-bell-fill text-primary"></i>
+                    <a href="{{ url_for('bp_sanctions.listar') }}" class="btn btn-topbar-icon btn-sm rounded-circle" title="Alertas y sanciones">
+                        <i class="bi bi-bell-fill"></i>
                     </a>
                     {% endif %}
                     <span class="avatar-circle">
@@ -386,13 +467,13 @@
     <nav class="navbar navbar-expand-lg navbar-dark navbar-public shadow-sm py-2">
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0" href="{{ url_for('bp_core.index') }}">
-                <span class="brand-box" style="background:#fff;color:var(--sind-navy);">
+                <span class="brand-box">
                     <i class="bi bi-bus-front-fill"></i>
                 </span>
-                <span>SINDTRANS</span>
+                <span>SINDI<span style="color: #60a5fa;">TRANS</span></span>
             </a>
             <div class="ms-auto">
-                <a class="btn btn-light fw-semibold px-3 rounded-3" style="color:var(--sind-navy);" href="{{ url_for('bp_auth.login') }}">
+                <a class="btn btn-public-login fw-semibold px-3 rounded-3" href="{{ url_for('bp_auth.login') }}">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
                 </a>
             </div>
@@ -416,9 +497,9 @@
         {% block public_content %}{% endblock %}
     </main>
 
-    <footer class="bg-white border-top text-muted text-center py-3 mt-5">
+    <footer class="footer-dark text-center py-3 mt-5">
         <div class="container small">
-            &copy; 2026 <strong style="color: var(--sind-navy);">SINDTRANS</strong> — Sistema Web para el Registro y Control de Afiliados en un Sindicato de Minibuses
+            &copy; 2026 <strong style="color: #60a5fa;">SINDTRANS</strong> — Sistema Web para el Registro y Control de Afiliados en un Sindicato de Minibuses
         </div>
     </footer>
     {% endif %}
