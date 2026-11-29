@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDITRANS | Editar Vehículo{% endblock %}
+
+{% block content %}
+<style>
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
+    }
+
+    .vehicle-create-banner {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .vehicle-form-shell {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+        overflow: hidden;
+    }
+
+    .vehicle-section-bar {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
+        color: #1e3a8a;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .form-label-pro {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 0.88rem;
+    }
+</style>
+
+<div class="container-fluid px-0" style="max-width: 920px;">
+    <div class="vehicle-create-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.6);">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('bp_vehicles.listar') }}" class="text-white text-decoration-none opacity-75">Vehículos</a>
+                    </li>
+                    <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Editar {{ vehicle.plate }}</li>
+                </ol>
+            </nav>
+            <h1 class="h3 fw-bold mb-1 text-white">Editar Vehículo · {{ vehicle.plate }}</h1>
+            <p class="mb-0 small" style="color: rgba(255,255,255,0.88);">
+                Actualiza los datos de la unidad, asignación de afiliados o fechas de vencimiento.
+            </p>
+        </div>
+
+        <a href="{{ url_for('bp_vehicles.listar') }}" class="btn btn-light fw-semibold px-3 py-2 rounded-3 text-primary">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <div class="vehicle-form-shell">
+        <form method="POST" action="{{ url_for('bp_vehicles.editar', vehicle_id=vehicle.id) }}">
+            <div class="vehicle-section-bar px-4 py-2">
+                <i class="bi bi-bus-front me-1"></i>1. Datos del vehículo
+            </div>
+            <div class="p-4 bg-white">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="plate" class="form-label form-label-pro">Placa *</label>
+                        <input
+                            type="text"
+                            id="plate"
+                            name="plate"
+                            value="{{ form_data.get('plate', '') }}"
+                            class="form-control text-uppercase"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="brand" class="form-label form-label-pro">Marca *</label>
+                        <input
+                            type="text"
+                            id="brand"
+                            name="brand"
+                            value="{{ form_data.get('brand', '') }}"
+                            class="form-control"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="model_year" class="form-label form-label-pro">Año modelo</label>
+                        <input
+                            type="number"
+                            id="model_year"
+                            name="model_year"
+                            value="{{ form_data.get('model_year', '') }}"
+                            class="form-control"
+                            min="1950"
+                            max="2035"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-section-bar px-4 py-2 border-top">
+                <i class="bi bi-people me-1"></i>2. Propietario y chofer
+            </div>
+            <div class="p-4 bg-white">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="owner_id" class="form-label form-label-pro">Propietario (Afiliado) *</label>
+                        <select id="owner_id" name="owner_id" class="form-select" required>
+                            <option value="">Selecciona un propietario...</option>
+                            {% for aff in affiliates %}
+                                <option
+                                    value="{{ aff.id }}"
+                                    {% if form_data.get('owner_id') and (form_data.get('owner_id')|int == aff.id) %}selected{% endif %}
+                                >
+                                    {{ aff.name }} ({{ aff.internal_number }} · CI {{ aff.document_id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="driver_id" class="form-label form-label-pro">Chofer asignado</label>
+                        <select id="driver_id" name="driver_id" class="form-select">
+                            <option value="">Sin chofer asignado</option>
+                            {% for aff in affiliates %}
+                                <option
+                                    value="{{ aff.id }}"
+                                    {% if form_data.get('driver_id') and (form_data.get('driver_id')|int == aff.id) %}selected{% endif %}
+                                >
+                                    {{ aff.name }} ({{ aff.internal_number }} · CI {{ aff.document_id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vehicle-section-bar px-4 py-2 border-top">
+                <i class="bi bi-file-earmark-check me-1"></i>3. Vencimientos y estado
+            </div>
+            <div class="p-4 bg-white">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="soat_expiration" class="form-label form-label-pro">Vencimiento SOAT</label>
+                        <input
+                            type="date"
+                            id="soat_expiration"
+                            name="soat_expiration"
+                            value="{{ form_data.get('soat_expiration', '') }}"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="inspection_expiration" class="form-label form-label-pro">Vencimiento Inspección Técnica</label>
+                        <input
+                            type="date"
+                            id="inspection_expiration"
+                            name="inspection_expiration"
+                            value="{{ form_data.get('inspection_expiration', '') }}"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-12 pt-1">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="is_active"
+                                id="is_active"
+                                {% if form_data.get('is_active') == 'on' %}checked{% endif %}
+                            >
+                            <label class="form-check-label fw-semibold text-dark" for="is_active">
+                                Vehículo activo y habilitado para operación
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: #dbeafe;">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('bp_vehicles.listar') }}" class="btn btn-outline-secondary px-4 rounded-3">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4 rounded-3">
+                        <i class="bi bi-check-circle-fill me-1"></i>Guardar Cambios
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

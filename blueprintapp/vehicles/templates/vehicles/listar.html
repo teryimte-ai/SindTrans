@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDITRANS | Vehículos{% endblock %}
+
+{% block content %}
+<style>
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
+    }
+
+    .vehicles-banner-pro {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-banner-cta {
+        background-color: #0b1120;
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        border-radius: 11px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .btn-banner-cta:hover {
+        background-color: #1e293b;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .kpi-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card-celeste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+    }
+
+    .table-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        overflow: hidden;
+    }
+
+    .filter-bar-celeste {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        border-radius: 10px;
+        color: #ffffff;
+    }
+
+    .btn-primary-pro:hover {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+        color: #ffffff;
+    }
+
+    .table-sind thead th {
+        background-color: #dbeafe;
+        color: #1e3a8a;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #93c5fd;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e0f2fe;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #eff6ff;
+    }
+
+    .plate-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+</style>
+
+<div class="vehicles-banner-pro p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.6);">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Vehículos</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">Parque Automotor</h1>
+        <p class="mb-0 small" style="color: rgba(255,255,255,0.85);">
+            Registro de unidades, asignación de propietarios y choferes, y control de vencimientos.
+        </p>
+    </div>
+
+    {% if not is_affiliate_user %}
+    <a href="{{ url_for('bp_vehicles.crear') }}" class="btn btn-banner-cta px-4 py-2">
+        <i class="bi bi-car-front-fill me-1"></i>Nuevo Vehículo
+    </a>
+    {% endif %}
+</div>
+
+{% if counts is defined %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #2563eb;">
+            <div class="small fw-semibold text-secondary mb-1">Vehículos Activos</div>
+            <div class="fs-3 fw-bold text-primary">{{ counts.activos }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #0284c7;">
+            <div class="small fw-semibold text-secondary mb-1">Con Chofer Asignado</div>
+            <div class="fs-3 fw-bold" style="color: #0369a1;">{{ counts.con_chofer }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #f59e0b;">
+            <div class="small fw-semibold text-secondary mb-1">Inactivos</div>
+            <div class="fs-3 fw-bold" style="color: #d97706;">{{ counts.inactivos }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #475569;">
+            <div class="small fw-semibold text-secondary mb-1">Total Unidades</div>
+            <div class="fs-3 fw-bold text-dark">{{ counts.total }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="table-card-celeste">
+    <div class="filter-bar-celeste p-3">
+        <form method="GET" action="{{ url_for('bp_vehicles.listar') }}" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-primary-subtle text-primary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control bg-white text-dark border-primary-subtle"
+                        placeholder="Buscar por placa, marca o afiliado..."
+                        value="{{ q|default('') }}"
+                    >
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <select name="estado" class="form-select form-select-sm bg-white text-dark border-primary-subtle">
+                    <option value="">Todos los estados</option>
+                    <option value="activos" {% if estado|default('') == 'activos' %}selected{% endif %}>Activos</option>
+                    <option value="inactivos" {% if estado|default('') == 'inactivos' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-pro btn-sm w-100 fw-semibold">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                {% if q or estado %}
+                <a href="{{ url_for('bp_vehicles.listar') }}" class="btn btn-outline-secondary btn-sm rounded-3" title="Limpiar filtros">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0">
+            <thead>
+                <tr>
+                    <th>Placa</th>
+                    <th>Marca / Año</th>
+                    <th>Propietario</th>
+                    <th>Chofer</th>
+                    <th>SOAT</th>
+                    <th>Inspección</th>
+                    <th>Estado</th>
+                    {% if not is_affiliate_user %}
+                    <th class="text-end">Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in vehicles %}
+                <tr>
+                    <td><span class="plate-badge">{{ v.plate }}</span></td>
+                    <td>
+                        <div class="fw-bold text-dark">{{ v.brand }}</div>
+                        <small class="text-secondary">{{ v.model_year or 'Sin año' }}</small>
+                    </td>
+                    <td>
+                        {% if v.owner %}
+                            <div class="fw-semibold text-dark">{{ v.owner.name }}</div>
+                            <small class="text-secondary">{{ v.owner.internal_number }} · CI {{ v.owner.document_id }}</small>
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if v.driver %}
+                            <span class="badge rounded-pill text-bg-info text-dark px-3 py-1">{{ v.driver.name }}</span>
+                        {% else %}
+                            <span class="text-secondary">Sin asignar</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ v.soat_expiration.strftime('%d/%m/%Y') if v.soat_expiration else '—' }}</td>
+                    <td>{{ v.inspection_expiration.strftime('%d/%m/%Y') if v.inspection_expiration else '—' }}</td>
+                    <td>
+                        {% if v.is_active %}
+                            <span class="badge rounded-pill text-bg-success px-3 py-1">● Activo</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-secondary px-3 py-1">● Inactivo</span>
+                        {% endif %}
+                    </td>
+                    {% if not is_affiliate_user %}
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a
+                                href="{{ url_for('bp_vehicles.editar', vehicle_id=v.id) }}"
+                                class="btn btn-light border text-primary"
+                                title="Editar vehículo"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('bp_vehicles.toggle_estado', vehicle_id=v.id) }}"
+                                class="d-inline"
+                                data-placa="{{ v.plate }}"
+                                onsubmit="return confirm('¿Cambiar el estado del vehículo ' + this.dataset.placa + '?');"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-light border {% if v.is_active %}text-warning{% else %}text-success{% endif %}"
+                                    title="{% if v.is_active %}Desactivar{% else %}Activar{% endif %}"
+                                >
+                                    <i class="bi {% if v.is_active %}bi-pause-circle-fill{% else %}bi-play-circle-fill{% endif %}"></i>
+                                </button>
+                            </form>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('bp_vehicles.eliminar', vehicle_id=v.id) }}"
+                                class="d-inline"
+                                data-placa="{{ v.plate }}"
+                                onsubmit="return confirm('¿Eliminar permanentemente el vehículo ' + this.dataset.placa + '?');"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-light border text-danger"
+                                    title="Eliminar vehículo"
+                                >
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{{ 8 if not is_affiliate_user else 7 }}" class="text-center py-5 text-secondary">
+                        <i class="bi bi-bus-front fs-2 d-block mb-2 text-primary"></i>
+                        No se encontraron vehículos registrados con los criterios actuales.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
