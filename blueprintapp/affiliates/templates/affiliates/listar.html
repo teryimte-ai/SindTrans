@@ -4,36 +4,26 @@
 
 {% block content %}
 <style>
-    :root {
-        --bg-canvas: #0b1120;
-        --bg-card: #131c31;
-        --bg-elevated: #1b2640;
-        --bg-input: #090e1a;
-        --border-subtle: #24324d;
-        --border-input: #334155;
-        --text-main: #f1f5f9;
-        --text-muted: #94a3b8;
-        --text-placeholder: #64748b;
-    }
-
-    body, main, .content-wrapper {
-        background-color: var(--bg-canvas) !important;
-        color: var(--text-main);
+    /* Fondo celeste bajito en el área de trabajo para diferenciar del menú oscuro */
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
     }
 
     /* Banner Superior */
     .module-header-banner {
-        background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 60%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
         border-radius: 16px;
         color: #ffffff;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
     }
 
     .btn-banner-cta {
         background-color: #0b1120;
-        color: #60a5fa;
-        border: 1px solid rgba(96, 165, 250, 0.4);
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.55);
         border-radius: 11px;
         font-weight: 700;
         transition: all 0.2s ease;
@@ -41,69 +31,69 @@
 
     .btn-banner-cta:hover {
         background-color: #1e293b;
-        color: #93c5fd;
-        border-color: #60a5fa;
+        color: #ffffff;
         transform: translateY(-1px);
     }
 
-    /* Tarjetas KPI */
-    .kpi-card-dark {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
+    /* Tarjetas KPI claras sobre fondo celeste */
+    .kpi-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
         border-radius: 14px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-        transition: transform 0.15s ease, border-color 0.15s ease;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .kpi-card-dark:hover {
+    .kpi-card-celeste:hover {
         transform: translateY(-2px);
-        border-color: #3b4f75;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
     }
 
     /* Contenedor de Filtros y Tabla */
-    .table-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
+    .table-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
         border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        overflow: hidden;
     }
 
-    .filter-bar-dark {
-        background-color: var(--bg-elevated);
-        border-bottom: 1px solid var(--border-subtle);
+    .filter-bar-celeste {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
     }
 
-    /* Campos de filtro con alta visibilidad */
+    /* Campos de filtro en tema claro con borde azulado */
     .form-control-pro,
     .form-select-pro {
-        background-color: var(--bg-input) !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #ffffff !important;
+        border: 1.5px solid #93c5fd !important;
         border-radius: 10px !important;
-        color: var(--text-main) !important;
+        color: #0f172a !important;
         font-size: 0.86rem;
         padding: 0.5rem 0.8rem;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .form-control-pro::placeholder {
-        color: var(--text-placeholder) !important;
+        color: #64748b !important;
         font-style: italic;
         opacity: 1;
     }
 
     .form-control-pro:focus,
     .form-select-pro:focus {
-        background-color: #0f172a !important;
-        border-color: #3b82f6 !important;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+        background-color: #ffffff !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
         outline: none;
     }
 
     .input-group-text-pro {
-        background-color: #131c31 !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #ffffff !important;
+        border: 1.5px solid #93c5fd !important;
         border-right: none !important;
-        color: #60a5fa !important;
+        color: #2563eb !important;
         border-radius: 10px 0 0 10px !important;
     }
 
@@ -113,44 +103,37 @@
 
     .btn-primary-pro {
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: none;
         border-radius: 10px;
         color: #ffffff;
     }
 
     .btn-primary-pro:hover {
-        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
         color: #ffffff;
     }
 
-    .btn-dark-ghost {
-        background-color: var(--bg-input);
-        border: 1.5px solid var(--border-input);
+    .btn-light-ghost {
+        background-color: #ffffff;
+        border: 1.5px solid #93c5fd;
         border-radius: 10px;
-        color: #cbd5e1;
+        color: #334155;
     }
 
-    .btn-dark-ghost:hover {
-        background-color: #1e293b;
-        color: #ffffff;
+    .btn-light-ghost:hover {
+        background-color: #dbeafe;
+        color: #0f172a;
     }
 
-    /* Tabla Oscura */
-    .table-sind {
-        --bs-table-bg: transparent;
-        --bs-table-color: var(--text-main);
-        --bs-table-hover-bg: rgba(59, 130, 246, 0.08);
-        --bs-table-hover-color: #ffffff;
-    }
-
+    /* Tabla Clara Azulada */
     .table-sind thead th {
-        background-color: #0f172a;
-        color: var(--text-muted);
+        background-color: #dbeafe;
+        color: #1e3a8a;
         font-size: 0.73rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        border-bottom: 1.5px solid var(--border-subtle);
+        border-bottom: 1.5px solid #93c5fd;
         padding: 0.9rem 1rem;
         white-space: nowrap;
     }
@@ -158,9 +141,14 @@
     .table-sind tbody td {
         padding: 0.85rem 1rem;
         vertical-align: middle;
-        border-bottom: 1px solid var(--border-subtle);
+        border-bottom: 1px solid #e0f2fe;
         font-size: 0.88rem;
-        color: var(--text-main);
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #eff6ff;
     }
 
     .table-sind tbody tr:last-child td {
@@ -173,65 +161,65 @@
         height: 44px;
         border-radius: 12px;
         object-fit: cover;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        border: 2px solid #2563eb;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
     }
 
     .aff-photo-fallback {
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        background: rgba(59, 130, 246, 0.15);
-        color: #60a5fa;
+        background: #dbeafe;
+        color: #1d4ed8;
         font-weight: 700;
         font-size: 0.88rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid rgba(59, 130, 246, 0.35);
+        border: 1px solid #93c5fd;
     }
 
-    /* Badges translúcidos */
+    /* Badges claros con buen contraste */
     .badge-soft-blue {
-        background-color: rgba(59, 130, 246, 0.16);
-        color: #60a5fa;
-        border: 1px solid rgba(59, 130, 246, 0.32);
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
     }
 
     .badge-soft-cyan {
-        background-color: rgba(6, 182, 212, 0.16);
-        color: #22d3ee;
-        border: 1px solid rgba(6, 182, 212, 0.32);
+        background-color: #cffafe;
+        color: #0e7490;
+        border: 1px solid #67e8f9;
     }
 
     .badge-soft-indigo {
-        background-color: rgba(129, 140, 248, 0.16);
-        color: #a5b4fc;
-        border: 1px solid rgba(129, 140, 248, 0.32);
+        background-color: #e0e7ff;
+        color: #4338ca;
+        border: 1px solid #a5b4fc;
     }
 
     .badge-soft-emerald {
-        background-color: rgba(16, 185, 129, 0.16);
-        color: #34d399;
-        border: 1px solid rgba(16, 185, 129, 0.32);
+        background-color: #d1fae5;
+        color: #047857;
+        border: 1px solid #6ee7b7;
     }
 
     .badge-soft-slate {
-        background-color: rgba(148, 163, 184, 0.14);
-        color: #94a3b8;
-        border: 1px solid rgba(148, 163, 184, 0.28);
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
     }
 
     /* Botones de acción en tabla */
-    .btn-action-dark {
-        background-color: var(--bg-elevated);
-        border: 1px solid var(--border-input);
+    .btn-action-light {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
         padding: 0.35rem 0.6rem;
         transition: all 0.15s ease;
     }
 
-    .btn-action-dark:hover {
-        background-color: #263556;
+    .btn-action-light:hover {
+        background-color: #dbeafe;
     }
 </style>
 
@@ -243,11 +231,11 @@
                 <li class="breadcrumb-item">
                     <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a>
                 </li>
-                <li class="breadcrumb-item active text-white fw-semibold" aria-current="page">Afiliados</li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Afiliados</li>
             </ol>
         </nav>
-        <h1 class="h3 fw-bold mb-1">Padrón de Afiliados</h1>
-        <p class="mb-0 small" style="color: rgba(255,255,255,0.8);">
+        <h1 class="h3 fw-bold mb-1 text-white">Padrón de Afiliados</h1>
+        <p class="mb-0 small" style="color: rgba(255,255,255,0.88);">
             Registro fotográfico, credenciales internas y clasificación de socios y choferes.
         </p>
     </div>
@@ -259,34 +247,34 @@
 <!-- Tarjetas KPI -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="kpi-card-dark p-3" style="border-left: 4px solid #3b82f6;">
-            <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Afiliados Activos</div>
-            <div class="fs-3 fw-bold" style="color: #60a5fa;">{{ counts.activos }}</div>
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #2563eb;">
+            <div class="small fw-semibold text-secondary mb-1">Afiliados Activos</div>
+            <div class="fs-3 fw-bold text-primary">{{ counts.activos }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-dark p-3" style="border-left: 4px solid #06b6d4;">
-            <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Propietarios / Ambos</div>
-            <div class="fs-3 fw-bold" style="color: #22d3ee;">{{ counts.propietarios }}</div>
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #0284c7;">
+            <div class="small fw-semibold text-secondary mb-1">Propietarios / Ambos</div>
+            <div class="fs-3 fw-bold" style="color: #0369a1;">{{ counts.propietarios }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-dark p-3" style="border-left: 4px solid #10b981;">
-            <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Choferes / Ambos</div>
-            <div class="fs-3 fw-bold" style="color: #34d399;">{{ counts.choferes }}</div>
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #10b981;">
+            <div class="small fw-semibold text-secondary mb-1">Choferes / Ambos</div>
+            <div class="fs-3 fw-bold text-success">{{ counts.choferes }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-dark p-3" style="border-left: 4px solid #64748b;">
-            <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Padrón</div>
-            <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ counts.total }}</div>
+        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #475569;">
+            <div class="small fw-semibold text-secondary mb-1">Total Padrón</div>
+            <div class="fs-3 fw-bold text-dark">{{ counts.total }}</div>
         </div>
     </div>
 </div>
 
 <!-- Filtros y Tabla -->
-<div class="table-card overflow-hidden">
-    <div class="filter-bar-dark p-3">
+<div class="table-card-celeste">
+    <div class="filter-bar-celeste p-3">
         <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" class="row g-2 align-items-center">
             <div class="col-md-5">
                 <div class="input-group input-group-sm">
@@ -322,7 +310,7 @@
                     <i class="bi bi-funnel me-1"></i>Filtrar
                 </button>
                 {% if q or tipo or estado %}
-                <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-dark-ghost btn-sm" title="Limpiar filtros">
+                <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-light-ghost btn-sm" title="Limpiar filtros">
                     <i class="bi bi-x-lg"></i>
                 </a>
                 {% endif %}
@@ -366,12 +354,12 @@
                         </span>
                     </td>
                     <td>
-                        <div class="fw-bold" style="color: var(--text-main);">{{ aff.name }}</div>
+                        <div class="fw-bold text-dark">{{ aff.name }}</div>
                         {% if aff.address %}
-                        <small style="color: var(--text-muted);"><i class="bi bi-geo-alt me-1 text-info"></i>{{ aff.address }}</small>
+                        <small class="text-secondary"><i class="bi bi-geo-alt me-1 text-primary"></i>{{ aff.address }}</small>
                         {% endif %}
                     </td>
-                    <td class="fw-medium" style="color: #cbd5e1;">{{ aff.document_id }}</td>
+                    <td class="fw-medium text-dark">{{ aff.document_id }}</td>
                     <td>
                         {% if aff.affiliate_type == 'PROPIETARIO' %}
                             <span class="badge badge-soft-blue px-2 py-1">Propietario</span>
@@ -381,7 +369,7 @@
                             <span class="badge badge-soft-indigo px-2 py-1">Ambos</span>
                         {% endif %}
                     </td>
-                    <td style="color: #cbd5e1;">{{ aff.phone or '—' }}</td>
+                    <td class="text-dark">{{ aff.phone or '—' }}</td>
                     <td>
                         {% if aff.is_active %}
                             <span class="badge rounded-pill badge-soft-emerald px-3 py-1">● Activo</span>
@@ -393,7 +381,7 @@
                         <div class="btn-group btn-group-sm" role="group">
                             <a
                                 href="{{ url_for('bp_affiliates.editar', affiliate_id=aff.id) }}"
-                                class="btn btn-action-dark text-info"
+                                class="btn btn-action-light text-primary"
                                 title="Editar afiliado"
                             >
                                 <i class="bi bi-pencil-square"></i>
@@ -408,7 +396,7 @@
                             >
                                 <button
                                     type="submit"
-                                    class="btn btn-action-dark {% if aff.is_active %}text-warning{% else %}text-success{% endif %}"
+                                    class="btn btn-action-light {% if aff.is_active %}text-warning{% else %}text-success{% endif %}"
                                     title="{% if aff.is_active %}Desactivar{% else %}Activar{% endif %}"
                                 >
                                     <i class="bi {% if aff.is_active %}bi-person-x-fill{% else %}bi-person-check-fill{% endif %}"></i>
@@ -424,7 +412,7 @@
                             >
                                 <button
                                     type="submit"
-                                    class="btn btn-action-dark text-danger"
+                                    class="btn btn-action-light text-danger"
                                     title="Eliminar afiliado"
                                 >
                                     <i class="bi bi-trash-fill"></i>
@@ -435,8 +423,8 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="8" class="text-center py-5" style="color: var(--text-muted);">
-                        <i class="bi bi-people fs-2 d-block mb-2" style="color: #60a5fa; opacity: 0.65;"></i>
+                    <td colspan="8" class="text-center py-5 text-secondary">
+                        <i class="bi bi-people fs-2 d-block mb-2 text-primary"></i>
                         No se encontraron afiliados registrados con los criterios actuales.
                     </td>
                 </tr>

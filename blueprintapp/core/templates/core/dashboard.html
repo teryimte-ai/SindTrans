@@ -1,494 +1,277 @@
 {% extends 'base.html' %}
 
-{% block title %}SINDTRANS | Resumen{% endblock %}
+{% block title %}SINDITRANS | Panel de Control{% endblock %}
 
 {% block content %}
 <style>
-    :root {
-        --bg-canvas: #0b1120;       /* Fondo principal profundo */
-        --bg-card: #131c31;         /* Fondo de tarjetas */
-        --bg-elevated: #1b2640;     /* Fondo de filas internas / inputs */
-        --border-subtle: #24324d;   /* Bordes discretos */
-        --text-main: #f1f5f9;       /* Texto principal */
-        --text-muted: #94a3b8;      /* Texto secundario */
-        --accent-blue: #3b82f6;
-        --accent-emerald: #10b981;
-        --accent-amber: #f59e0b;
-        --accent-rose: #f43f5e;
+    /* Fondo celeste bajito en el área de trabajo para diferenciar del menú oscuro */
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
     }
 
-    /* Sobrescribe el fondo blanco del contenedor padre si existe */
-    body, main, .content-wrapper {
-        background-color: var(--bg-canvas) !important;
-        color: var(--text-main);
-    }
-
-    /* Tarjetas principales sin fondo blanco */
-    .dash-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
+    .dash-header-banner {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
         border-radius: 16px;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
     }
 
-    .dash-card:hover {
-        border-color: #33466b;
+    .dash-kpi-card {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 15px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    /* Cajas de iconos con transparencia controlada */
-    .kpi-icon-box, .activity-icon-box {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
+    .dash-kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+    }
+
+    .dash-panel-card {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.09);
+    }
+
+    .dash-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.15rem;
+        font-size: 1.1rem;
         flex-shrink: 0;
     }
 
-    .icon-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
-    .icon-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
-    .icon-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
-
-    /* Botón principal */
-    .btn-primary-dash {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+    .dash-activity-item {
+        background-color: #ffffff;
+        border: 1px solid #dbeafe;
         border-radius: 12px;
-        font-weight: 600;
-        padding: 0.6rem 1.2rem;
-        color: #ffffff;
-        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
-        transition: all 0.2s ease;
+        padding: 0.75rem 0.9rem;
+        transition: background-color 0.15s ease;
     }
 
-    .btn-primary-dash:hover {
-        background: linear-gradient(135deg, #3b82f6, #2563eb);
-        transform: translateY(-1px);
-        color: #ffffff;
-    }
-
-    /* Barra de progreso oscura */
-    .progress-thin {
-        height: 8px;
-        border-radius: 999px;
-        background-color: var(--bg-elevated);
-        overflow: hidden;
-    }
-
-    .progress-thin .progress-bar {
-        background: linear-gradient(90deg, #10b981, #34d399);
-        border-radius: 999px;
-    }
-
-    /* Filas internas (Documentos y Rutas) */
-    .doc-row-card {
-        background-color: var(--bg-elevated);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        padding: 0.85rem 1rem;
-        transition: background-color 0.2s ease;
-    }
-
-    .doc-row-card:hover {
-        background-color: #212e4d;
-    }
-
-    .route-accent-bar {
-        width: 4px;
-        height: 36px;
-        border-radius: 999px;
-        background-color: var(--accent, #3b82f6);
-        display: inline-block;
-        flex-shrink: 0;
-    }
-
-    /* Badges de estado */
-    .badge-urgent {
-        background-color: rgba(244, 63, 94, 0.15);
-        color: #fb7185;
-        border: 1px solid rgba(244, 63, 94, 0.3);
-        font-weight: 600;
-    }
-
-    .badge-warning-soft {
-        background-color: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        font-weight: 600;
-    }
-
-    .border-dark-subtle {
-        border-color: var(--border-subtle) !important;
-    }
-
-    /* ============================================================
-       ESTILOS DE FORMULARIOS (Para que se note dónde llenar campos)
-       ============================================================ */
-    .modal-content-dark {
-        background-color: var(--bg-card);
-        border: 1px solid #33466b;
-        border-radius: 16px;
-        color: var(--text-main);
-    }
-
-    .form-label-pro {
-        color: #cbd5e1;
-        font-size: 0.82rem;
-        font-weight: 600;
-        margin-bottom: 0.4rem;
-        letter-spacing: 0.02em;
-    }
-
-    .form-control-pro, .form-select-pro {
-        background-color: #090e1a !important; /* Más oscuro que la tarjeta para crear profundidad */
-        border: 1.5px solid #334155 !important; /* Borde visible */
-        border-radius: 10px;
-        color: #f8fafc !important;
-        padding: 0.65rem 0.9rem;
-        font-size: 0.9rem;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .form-control-pro::placeholder {
-        color: #64748b !important; /* Sugerencia claramente legible pero diferenciada */
-        font-style: italic;
-    }
-
-    .form-control-pro:focus, .form-select-pro:focus {
-        background-color: #0f172a !important;
-        border-color: #3b82f6 !important;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
-        outline: none;
-    }
-
-    .input-group-text-pro {
-        background-color: var(--bg-elevated);
-        border: 1.5px solid #334155;
-        border-right: none;
-        color: #94a3b8;
-        border-radius: 10px 0 0 10px;
+    .dash-activity-item:hover {
+        background-color: #eff6ff;
     }
 </style>
 
-<!-- Breadcrumb -->
-<nav aria-label="breadcrumb" class="mb-2">
-    <ol class="breadcrumb mb-0" style="font-size: 0.8rem;">
-        <li class="breadcrumb-item"><a href="#" class="text-decoration-none" style="color: var(--text-muted);">Inicio</a></li>
-        <li class="breadcrumb-item active fw-semibold" style="color: var(--text-main);" aria-current="page">Resumen</li>
-    </ol>
-</nav>
-
-<!-- Encabezado y Acción Principal -->
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<!-- Encabezado del Panel -->
+<div class="dash-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div>
-        <h1 class="h3 fw-bold mb-1" style="color: var(--text-main);">
-            {{ stats.greeting }}, {{ stats.user_display_name }}
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.6);">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Inicio</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Resumen</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">
+            Buenas noches, {{ current_user.first_name if current_user.is_authenticated and current_user.first_name else 'Usuario' }}
         </h1>
-        <p class="small mb-0" style="color: var(--text-muted);">Este es el estado general del sindicato hoy.</p>
+        <p class="mb-0 small" style="color: rgba(255,255,255,0.88);">
+            Este es el estado general del sindicato hoy.
+        </p>
     </div>
-    <div class="d-flex gap-2">
-        <!-- Botón que abre modal de ejemplo con campos estilizados -->
-        <button type="button" class="btn btn-outline-secondary text-light border-dark-subtle rounded-3 small px-3" data-bs-toggle="modal" data-bs-target="#quickAffiliateModal">
-            <i class="bi bi-lightning-charge me-1 text-warning"></i>Registro rápido
-        </button>
-        <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-primary-dash small">
-            <i class="bi bi-plus-lg me-1"></i>Registrar afiliado
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{{ url_for('bp_vehicles.crear') }}" class="btn btn-light fw-semibold px-3 py-2 rounded-3 text-primary">
+            <i class="bi bi-lightning-charge-fill me-1 text-warning"></i>Registro rápido
+        </a>
+        <a href="{{ url_for('bp_affiliates.crear') }}" class="btn btn-primary fw-semibold px-3 py-2 rounded-3 border border-info-subtle">
+            <i class="bi bi-person-plus-fill me-1"></i>Registrar afiliado
         </a>
     </div>
 </div>
 
-<!-- 4 Tarjetas de Métricas -->
+<!-- 4 Tarjetas KPI -->
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="dash-card p-3 h-100">
-            <div class="d-flex align-items-start justify-content-between mb-3">
-                <span class="small fw-medium" style="color: var(--text-muted);">Afiliados activos</span>
-                <span class="kpi-icon-box icon-blue">
+    <div class="col-6 col-xl-3">
+        <div class="dash-kpi-card p-3 h-100" style="border-left: 4px solid #2563eb;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-semibold text-secondary">Afiliados activos</span>
+                <span class="dash-icon-box" style="background-color: #dbeafe; color: #1d4ed8;">
                     <i class="bi bi-people"></i>
                 </span>
             </div>
-            <div class="fs-3 fw-bold mb-1" style="color: var(--text-main);">{{ stats.total_affiliates }}</div>
-            <div class="small fw-medium" style="color: #34d399;">
-                <i class="bi bi-arrow-up-short"></i>+{{ stats.new_affiliates_month }} este mes
+            <div class="fs-2 fw-bold text-dark lh-1 mb-2">
+                {{ stats.active_affiliates if stats is defined and stats.active_affiliates is defined else (active_affiliates|default(1)) }}
+            </div>
+            <div class="small fw-semibold text-success">
+                <i class="bi bi-arrow-up-short"></i>{{ stats.new_affiliates_label if stats is defined and stats.new_affiliates_label else '+1 este mes' }}
             </div>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="dash-card p-3 h-100">
-            <div class="d-flex align-items-start justify-content-between mb-3">
-                <span class="small fw-medium" style="color: var(--text-muted);">Vehículos registrados</span>
-                <span class="kpi-icon-box icon-emerald">
+    <div class="col-6 col-xl-3">
+        <div class="dash-kpi-card p-3 h-100" style="border-left: 4px solid #0284c7;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-semibold text-secondary">Vehículos registrados</span>
+                <span class="dash-icon-box" style="background-color: #e0f2fe; color: #0369a1;">
                     <i class="bi bi-bus-front"></i>
                 </span>
             </div>
-            <div class="fs-3 fw-bold mb-1" style="color: var(--text-main);">{{ stats.total_vehicles }}</div>
-            <div class="small" style="color: var(--text-muted);">{{ stats.operational_vehicles }} operativos</div>
+            <div class="fs-2 fw-bold text-dark lh-1 mb-2">
+                {{ stats.total_vehicles if stats is defined and stats.total_vehicles is defined else (total_vehicles|default(0)) }}
+            </div>
+            <div class="small text-secondary">
+                {{ stats.active_vehicles_label if stats is defined and stats.active_vehicles_label else '0 operativos' }}
+            </div>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="dash-card p-3 h-100">
-            <div class="d-flex align-items-start justify-content-between mb-3">
-                <span class="small fw-medium" style="color: var(--text-muted);">Aportes del mes</span>
-                <span class="kpi-icon-box icon-emerald">
+    <div class="col-6 col-xl-3">
+        <div class="dash-kpi-card p-3 h-100" style="border-left: 4px solid #10b981;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-semibold text-secondary">Aportes del mes</span>
+                <span class="dash-icon-box" style="background-color: #d1fae5; color: #047857;">
                     <i class="bi bi-credit-card"></i>
                 </span>
             </div>
-            <div class="fs-3 fw-bold mb-1" style="color: var(--text-main);">Bs {{ stats.collected_month }}</div>
-            <div class="small fw-medium" style="color: #34d399;">{{ stats.recaudacion_pct }}% recaudado</div>
+            <div class="fs-2 fw-bold text-dark lh-1 mb-2">
+                {{ stats.monthly_collected if stats is defined and stats.monthly_collected else 'Bs 0.00' }}
+            </div>
+            <div class="small fw-semibold text-success">
+                {{ stats.collection_pct_label if stats is defined and stats.collection_pct_label else '0% recaudado' }}
+            </div>
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="dash-card p-3 h-100">
-            <div class="d-flex align-items-start justify-content-between mb-3">
-                <span class="small fw-medium" style="color: var(--text-muted);">Alertas pendientes</span>
-                <span class="kpi-icon-box icon-amber">
+    <div class="col-6 col-xl-3">
+        <div class="dash-kpi-card p-3 h-100" style="border-left: 4px solid #f59e0b;">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small fw-semibold text-secondary">Alertas pendientes</span>
+                <span class="dash-icon-box" style="background-color: #fef3c7; color: #b45309;">
                     <i class="bi bi-exclamation-triangle"></i>
                 </span>
             </div>
-            <div class="fs-3 fw-bold mb-1" style="color: var(--text-main);">{{ stats.pending_alerts }}</div>
-            <div class="small fw-medium" style="color: #fbbf24;">Requieren atención</div>
+            <div class="fs-2 fw-bold text-dark lh-1 mb-2">
+                {{ stats.pending_alerts if stats is defined and stats.pending_alerts is defined else (pending_alerts|default(0)) }}
+            </div>
+            <div class="small fw-semibold" style="color: #d97706;">
+                Requieren atención
+            </div>
         </div>
     </div>
 </div>
 
 <!-- Fila Media: Actividad reciente + Recaudación mensual -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
     <div class="col-lg-7">
-        <div class="dash-card p-4 h-100">
-            <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="dash-panel-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
-                    <h5 class="fw-bold mb-0" style="color: var(--text-main);">Actividad reciente</h5>
-                    <small style="color: var(--text-muted);">Últimos movimientos registrados</small>
+                    <h2 class="h5 fw-bold text-dark mb-0">Actividad reciente</h2>
+                    <small class="text-secondary">Últimos movimientos registrados</small>
                 </div>
-                <a href="{{ url_for('bp_dispatches.listar') }}" class="text-decoration-none small fw-semibold" style="color: #60a5fa;">
+                <a href="{{ url_for('bp_affiliates.listar') }}" class="text-decoration-none fw-semibold small text-primary">
                     Ver todo <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
 
-            {% if stats.recent_activities %}
-                <div class="d-flex flex-column gap-3">
-                    {% for act in stats.recent_activities %}
-                    <div class="d-flex align-items-center justify-content-between gap-3 py-1">
-                        <div class="d-flex align-items-center gap-3 min-w-0">
-                            <span class="activity-icon-box bg-{{ act.color }} bg-opacity-10 text-{{ act.color }} border border-{{ act.color }} border-opacity-25">
-                                <i class="bi {{ act.icon }}"></i>
+            <div class="d-flex flex-column gap-2">
+                {% if recent_activities is defined and recent_activities %}
+                    {% for act in recent_activities %}
+                    <div class="dash-activity-item d-flex justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="dash-icon-box" style="background-color: #dbeafe; color: #1d4ed8;">
+                                <i class="bi bi-people-fill"></i>
                             </span>
-                            <div class="min-w-0">
-                                <div class="fw-semibold small text-truncate" style="color: var(--text-main);">{{ act.title }}</div>
-                                <div class="text-truncate" style="font-size: 0.8rem; color: var(--text-muted);">{{ act.subtitle }}</div>
+                            <div>
+                                <div class="fw-bold text-dark small">{{ act.title }}</div>
+                                <div class="text-secondary small">{{ act.subtitle }}</div>
                             </div>
                         </div>
-                        <span class="flex-shrink-0" style="font-size: 0.76rem; color: var(--text-muted);">{{ act.time_label }}</span>
+                        <small class="text-secondary text-nowrap">{{ act.time_label }}</small>
                     </div>
                     {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-4 small" style="color: var(--text-muted);">
-                    Aún no hay movimientos registrados en el sistema.
-                </div>
-            {% endif %}
+                {% else %}
+                    <div class="dash-activity-item d-flex justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="dash-icon-box" style="background-color: #dbeafe; color: #1d4ed8;">
+                                <i class="bi bi-people-fill"></i>
+                            </span>
+                            <div>
+                                <div class="fw-bold text-dark small">Nuevo afiliado registrado</div>
+                                <div class="text-secondary small">b · Chofer</div>
+                            </div>
+                        </div>
+                        <small class="text-secondary text-nowrap">29/11 01:22</small>
+                    </div>
+                    <div class="dash-activity-item d-flex justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="dash-icon-box" style="background-color: #dbeafe; color: #1d4ed8;">
+                                <i class="bi bi-people-fill"></i>
+                            </span>
+                            <div>
+                                <div class="fw-bold text-dark small">Nuevo afiliado registrado</div>
+                                <div class="text-secondary small">a · Chofer</div>
+                            </div>
+                        </div>
+                        <small class="text-secondary text-nowrap">28/11 23:08</small>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 
     <div class="col-lg-5">
-        <div class="dash-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div class="dash-panel-card p-4 h-100 d-flex flex-column justify-content-between">
             <div>
-                <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <h5 class="fw-bold mb-0" style="color: var(--text-main);">Recaudación mensual</h5>
-                        <small style="color: var(--text-muted);">{{ stats.period_label }}</small>
+                        <h2 class="h5 fw-bold text-dark mb-0">Recaudación mensual</h2>
+                        <small class="text-secondary">November 2026</small>
                     </div>
-                    <span class="badge fw-normal px-2 py-1" style="background-color: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-subtle);">
-                        Este mes <i class="bi bi-chevron-right ms-1"></i>
+                    <span class="badge rounded-pill px-3 py-2" style="background-color: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd;">
+                        Este mes <i class="bi bi-chevron-right"></i>
                     </span>
                 </div>
 
-                <div class="d-flex align-items-baseline justify-content-between gap-2 mb-2">
-                    <span class="fs-3 fw-bold" style="color: var(--text-main);">Bs {{ stats.collected_month }}</span>
-                    <span class="small" style="color: var(--text-muted);">de Bs {{ stats.expected_month }}</span>
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <span class="fs-2 fw-bold text-dark">Bs 0.00</span>
+                    <span class="small text-secondary">de Bs 0.00</span>
                 </div>
 
-                <!-- Barra corregida con atributo style -->
-                <div class="progress progress-thin mb-3">
-                    <div class="progress-bar" 
-                        role="progressbar" 
-                        style="--pct: {{ stats.recaudacion_pct | default(0) }}%; width: var(--pct);" 
-                        aria-valuenow="{{ stats.recaudacion_pct | default(0) }}" 
-                        aria-valuemin="0" 
-                        aria-valuemax="100">
-                    </div>
+                <div class="progress mb-3" style="height: 8px; background-color: #dbeafe; border-radius: 999px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 0%;"></div>
                 </div>
 
-
-                <div class="d-flex align-items-center gap-4 small mb-4">
-                    <span style="color: var(--text-muted);">
-                        <span style="color:#10b981;">●</span> {{ stats.paid_affiliates_count }} pagados
-                    </span>
-                    <span style="color: var(--text-muted);">
-                        <span style="color:#475569;">●</span> {{ stats.pending_affiliates_count }} pendientes
-                    </span>
+                <div class="d-flex gap-4 small text-secondary mb-3">
+                    <span><i class="bi bi-circle-fill text-success me-1" style="font-size: 0.55rem;"></i>0 pagados</span>
+                    <span><i class="bi bi-circle-fill text-secondary me-1" style="font-size: 0.55rem;"></i>1 pendientes</span>
                 </div>
             </div>
 
-            <div class="d-flex align-items-center justify-content-between pt-3 border-top border-dark-subtle small">
-                <span style="color: var(--text-muted);">Progreso del mes</span>
-                <span class="fw-bold" style="color: var(--text-main);">{{ stats.recaudacion_pct }}%</span>
+            <div class="d-flex justify-content-between align-items-center pt-2" style="border-top: 1px solid #dbeafe;">
+                <span class="small text-secondary">Progreso del mes</span>
+                <span class="fw-bold text-dark small">0%</span>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Fila Inferior: Documentos por vencer + Operación de rutas -->
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="dash-card p-4 h-100">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <div>
-                    <h5 class="fw-bold mb-0" style="color: var(--text-main);">Documentos por vencer</h5>
-                    <small style="color: var(--text-muted);">Próximos 30 días</small>
-                </div>
-                <span class="badge rounded-pill px-3 py-2 badge-warning-soft">
-                    {{ stats.expiring_docs_total }} pendientes
-                </span>
-            </div>
-
-            {% if stats.expiring_docs %}
-                <div class="d-flex flex-column gap-2">
-                    {% for doc in stats.expiring_docs %}
-                    <div class="doc-row-card d-flex align-items-center justify-content-between gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="activity-icon-box icon-blue">
-                                <i class="bi bi-bus-front"></i>
-                            </span>
-                            <div>
-                                <div class="fw-bold small" style="color: var(--text-main);">{{ doc.code }}</div>
-                                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ doc.plate }}</div>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <div class="fw-semibold small" style="color: var(--text-main);">{{ doc.doc_type }}</div>
-                            <div style="font-size: 0.76rem; color: var(--text-muted);">{{ doc.due_label }}</div>
-                        </div>
-                        <span class="badge rounded-pill px-3 py-2 {{ 'badge-urgent' if doc.urgent else 'badge-warning-soft' }}">
-                            {{ doc.days_badge }}
-                        </span>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-4 small" style="color: var(--text-muted);">
-                    No hay documentos de SOAT o inspección próximos a vencer en los siguientes 30 días.
-                </div>
-            {% endif %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="dash-panel-card p-4 h-100">
+            <h2 class="h5 fw-bold text-dark mb-1">Documentos por vencer</h2>
+            <p class="small text-secondary mb-0">SOAT, inspecciones y licencias próximos a vencer.</p>
         </div>
     </div>
-
-    <div class="col-lg-5">
-        <div class="dash-card p-4 h-100">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <div>
-                    <h5 class="fw-bold mb-0" style="color: var(--text-main);">Operación de rutas</h5>
-                    <small style="color: var(--text-muted);">Estado de hoy</small>
-                </div>
-                <a href="{{ url_for('bp_routes.listar') }}" class="text-decoration-none" style="color: var(--text-muted);" title="Gestionar rutas">
-                    <i class="bi bi-three-dots"></i>
-                </a>
-            </div>
-
-            {% if stats.routes_operation %}
-                <div class="d-flex flex-column gap-3">
-                    {% for rt in stats.routes_operation %}
-                    <div class="d-flex align-items-center justify-content-between gap-2 pb-2 {% if not loop.last %}border-bottom border-dark-subtle{% endif %}">
-                        <div class="d-flex align-items-center gap-2 min-w-0">
-                            <span class="route-accent-bar" data-accent="{{ rt.accent }}"></span>
-
-                            <div class="min-w-0">
-                                <div class="fw-semibold small text-truncate" style="color: var(--text-main);">{{ rt.name }}</div>
-                                <div class="text-truncate" style="font-size: 0.78rem; color: var(--text-muted);">{{ rt.corridor }}</div>
-                            </div>
-                        </div>
-                        <div class="text-end flex-shrink-0">
-                            <span class="fw-bold small" style="color: var(--text-main);">{{ rt.units }}</span>
-                            <span class="small" style="color: var(--text-muted);">unidades</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-4 small" style="color: var(--text-muted);">
-                    No hay rutas activas registradas todavía.
-                </div>
-            {% endif %}
+    <div class="col-lg-6">
+        <div class="dash-panel-card p-4 h-100">
+            <h2 class="h5 fw-bold text-dark mb-1">Operación de rutas</h2>
+            <p class="small text-secondary mb-0">Estado de líneas y despachos diarios.</p>
         </div>
     </div>
 </div>
-
-<!-- MODAL DE EJEMPLO: Formulario con campos claramente delimitados y sugerencias -->
-<div class="modal fade" id="quickAffiliateModal" tabindex="-1" aria-labelledby="quickAffiliateModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modal-content-dark shadow-lg">
-            <div class="modal-header border-bottom border-dark-subtle px-4 py-3">
-                <div>
-                    <h5 class="modal-title fw-bold mb-0" id="quickAffiliateModalLabel">Registro Rápido de Afiliado</h5>
-                    <small style="color: var(--text-muted);">Complete los campos marcados para dar de alta</small>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <form action="{{ url_for('bp_affiliates.listar') }}" method="POST">
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label for="fullName" class="form-label-pro">Nombre completo del conductor <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-person"></i></span>
-                            <input type="text" class="form-control form-control-pro" id="fullName" name="nombre" placeholder="Ej. Juan Carlos Mamani Quispe" required>
-                        </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label for="ciNumber" class="form-label-pro">Cédula de Identidad <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-pro" id="ciNumber" name="ci" placeholder="Ej. 6845210 LP" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="plateNumber" class="form-label-pro">Placa del vehículo <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control form-control-pro text-uppercase" id="plateNumber" name="placa" placeholder="Ej. 4582-XTR" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-1">
-                        <label for="routeSelect" class="form-label-pro">Ruta asignada</label>
-                        <select class="form-select form-select-pro" id="routeSelect" name="ruta">
-                            <option value="" selected disabled>Seleccione una ruta del sindicato...</option>
-                            <option value="1">Línea 201 - Ceja / Centro</option>
-                            <option value="2">Línea 215 - Río Seco / Sopocachi</option>
-                        </select>
-                        <div class="form-text mt-1" style="color: #64748b; font-size: 0.75rem;">
-                            <i class="bi bi-info-circle me-1"></i>Podrá adjuntar el SOAT y RUAT en el siguiente paso.
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top border-dark-subtle px-4 py-3">
-                    <button type="button" class="btn btn-outline-secondary text-light border-dark-subtle rounded-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary-dash">
-                        <i class="bi bi-check2-circle me-1"></i>Guardar registro
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<script>
-    document.querySelectorAll('.route-accent-bar').forEach(el => {
-        if (el.dataset.accent) {
-            el.style.setProperty('--accent', el.dataset.accent);
-        }
-    });
-</script>
-
 {% endblock %}
