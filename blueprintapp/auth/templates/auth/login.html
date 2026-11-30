@@ -8,81 +8,146 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --sind-blue-dark: #0a2d6e;
-            --sind-blue-mid: #124ea8;
-            --sind-blue-bright: #1c6ef2;
-            --sind-btn: #1864e0;
+            --sind-navy: #0f172a;
+            --sind-blue-deep: #172554;
+            --sind-blue-dark: #1e3a8a;
+            --sind-blue-mid: #2563eb;
+            --sind-sky: #0284c7;
+            --sind-celeste-bg: #bae6fd;
+            --sind-celeste-soft: #e0f2fe;
+            --sind-celeste-tint: #eff6ff;
+            --sind-celeste-border: #38bdf8;
+            --sind-amber: #f59e0b;
         }
 
         body {
             min-height: 100vh;
             margin: 0;
-            background:
-                radial-gradient(circle at 12% 15%, rgba(28, 110, 242, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 88% 85%, rgba(10, 45, 110, 0.12) 0%, transparent 45%),
-                #f1f5f9;
-            color: #1e293b;
+            background-color: #bae6fd;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(37, 99, 235, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 88% 84%, rgba(2, 132, 199, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, transparent 55%),
+                linear-gradient(155deg, #93c5fd 0%, #bae6fd 52%, #7dd3fc 100%);
+            color: var(--sind-navy);
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(8px);
+            z-index: 0;
+            animation: floatOrb 9s ease-in-out infinite alternate;
+        }
+
+        .ambient-orb.orb-1 {
+            width: 320px;
+            height: 320px;
+            top: -90px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.22) 0%, transparent 72%);
+        }
+
+        .ambient-orb.orb-2 {
+            width: 280px;
+            height: 280px;
+            bottom: -85px;
+            right: -70px;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.28) 0%, transparent 72%);
+            animation-delay: 2.5s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(16px, -12px) scale(1.05); }
         }
 
         .login-card {
+            position: relative;
+            z-index: 2;
             width: 100%;
-            max-width: 430px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            box-shadow: 0 20px 45px rgba(10, 45, 110, 0.1);
+            max-width: 440px;
+            background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 58%, #dbeafe 100%);
+            border: 2px solid var(--sind-celeste-border);
+            border-radius: 20px;
+            box-shadow: 0 22px 48px rgba(23, 37, 84, 0.22);
             overflow: hidden;
+            animation: cardEntrance 0.4s ease-out;
+        }
+
+        @keyframes cardEntrance {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .login-top-bar {
-            height: 5px;
-            background: linear-gradient(90deg, var(--sind-blue-dark), var(--sind-btn), var(--sind-blue-bright));
+            height: 6px;
+            background: linear-gradient(90deg, var(--sind-blue-deep), var(--sind-blue-mid), var(--sind-sky), var(--sind-amber));
         }
 
         .brand-logo-box {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--sind-btn), var(--sind-blue-bright));
-            color: #ffffff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--sind-blue-mid), var(--sind-sky));
+            color: #eff6ff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
-            box-shadow: 0 6px 16px rgba(24, 100, 224, 0.25);
+            font-size: 1.2rem;
+            border: 1px solid #7dd3fc;
+            box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+            transition: transform 0.2s ease;
+        }
+
+        .brand-link:hover .brand-logo-box {
+            transform: scale(1.05) rotate(-2deg);
         }
 
         .portal-tag {
             font-size: 0.72rem;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 0.08em;
-            color: var(--sind-btn);
+            color: var(--sind-blue-dark);
             text-transform: uppercase;
+            background-color: #dbeafe;
+            border: 1px solid #7dd3fc;
+            display: inline-block;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
         }
 
         .input-group-custom {
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background-color: #f8fafc;
+            border: 1.5px solid #7dd3fc;
+            border-radius: 11px;
+            background-color: #e0f2fe;
             transition: all 0.2s ease;
             overflow: hidden;
         }
 
+        .input-group-custom:hover {
+            border-color: var(--sind-sky);
+            background-color: #dbeafe;
+        }
+
         .input-group-custom:focus-within {
-            border-color: var(--sind-btn);
-            background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(24, 100, 224, 0.14);
+            border-color: var(--sind-blue-mid);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.18);
         }
 
         .input-group-custom .input-group-text {
             background: transparent;
             border: none;
-            color: #94a3b8;
+            color: var(--sind-blue-dark);
             padding-left: 0.9rem;
             padding-right: 0.55rem;
         }
@@ -91,58 +156,138 @@
             background: transparent;
             border: none;
             box-shadow: none;
-            padding: 0.72rem 0.65rem;
+            padding: 0.74rem 0.65rem;
             font-size: 0.94rem;
-            color: #0f172a;
+            color: var(--sind-navy);
+        }
+
+        .input-group-custom .form-control::placeholder {
+            color: #475569;
+        }
+
+        .btn-toggle-pass {
+            background: transparent;
+            border: none;
+            color: var(--sind-blue-dark);
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-toggle-pass:hover {
+            color: var(--sind-blue-mid);
+            transform: scale(1.06);
+        }
+
+        .caps-hint {
+            display: none;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #92400e;
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 0.3rem 0.65rem;
+            margin-top: 0.45rem;
+        }
+
+        .caps-hint.active {
+            display: block;
+        }
+
+        .strength-meter {
+            height: 4px;
+            border-radius: 999px;
+            background-color: #bfdbfe;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.25s ease, background-color 0.25s ease;
         }
 
         .btn-login {
-            background: linear-gradient(90deg, var(--sind-btn), var(--sind-blue-bright));
-            border: none;
-            border-radius: 10px;
-            padding: 0.78rem 1.25rem;
-            font-weight: 600;
+            background: linear-gradient(90deg, var(--sind-blue-dark), var(--sind-blue-mid), var(--sind-sky));
+            color: #eff6ff;
+            border: 1.5px solid #7dd3fc;
+            border-radius: 11px;
+            padding: 0.8rem 1.25rem;
+            font-weight: 700;
             font-size: 0.96rem;
-            box-shadow: 0 8px 20px rgba(24, 100, 224, 0.28);
+            box-shadow: 0 10px 22px rgba(29, 78, 216, 0.32);
             transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
         }
 
         .btn-login:hover {
-            filter: brightness(1.04);
-            transform: translateY(-1px);
-            box-shadow: 0 10px 24px rgba(24, 100, 224, 0.35);
+            filter: brightness(1.08);
+            color: #eff6ff;
+            transform: translateY(-1.5px);
+            box-shadow: 0 14px 26px rgba(29, 78, 216, 0.4);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.85;
+            transform: none;
+        }
+
+        .login-footer-box {
+            border-top: 1.5px solid #7dd3fc;
+            background-color: rgba(186, 230, 253, 0.45);
+            margin: 1.4rem -1.5rem -1.5rem;
+            padding: 0.9rem 1.5rem;
+            color: #1e3a8a;
+        }
+
+        @media (min-width: 576px) {
+            .login-footer-box {
+                margin: 1.5rem -3rem -3rem;
+                padding: 0.95rem 3rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ambient-orb, .login-card {
+                animation: none;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="ambient-orb orb-1" aria-hidden="true"></div>
+    <div class="ambient-orb orb-2" aria-hidden="true"></div>
+
     <div class="login-card">
         <div class="login-top-bar"></div>
         <div class="p-4 p-sm-5">
             <!-- Cabecera de marca -->
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none d-flex align-items-center gap-2">
+                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none d-flex align-items-center gap-2 brand-link">
                     <span class="brand-logo-box">
                         <i class="bi bi-bus-front-fill"></i>
                     </span>
                     <div class="lh-1">
-                        <div class="fw-bold text-dark fs-6">SINDTRANS</div>
-                        <small class="text-muted" style="font-size: 0.75rem;">Gestión sindical</small>
+                        <div class="fw-bold fs-6" style="color: #0f172a;">SINDTRANS</div>
+                        <small style="font-size: 0.75rem; color: #1e3a8a;">Gestión sindical · Lun–Sáb</small>
                     </div>
                 </a>
-                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none small text-secondary">
+                <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none small fw-semibold" style="color: #1d4ed8;">
                     <i class="bi bi-arrow-left me-1"></i>Inicio
                 </a>
             </div>
 
-            <!-- Título -->
-            <div class="portal-tag mb-1">Portal Administrativo</div>
+            <!-- Saludo dinámico y Título -->
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="portal-tag">Portal Administrativo</span>
+                <span id="dynamicGreetingBadge" class="small fw-semibold" style="color: #0284c7;"></span>
+            </div>
             <h1 class="h3 fw-bold mb-1" style="color: #0f172a;">Bienvenido de nuevo</h1>
-            <p class="text-muted small mb-4">Ingresa tus credenciales para acceder al sistema.</p>
+            <p class="small mb-4" style="color: #334155;">Ingresa tus credenciales para acceder a rutas, grupos y hojas de ruta.</p>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+                        <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert" style="border-width: 1.5px;">
                             {{ message }}
                             <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
                         </div>
@@ -151,13 +296,13 @@
             {% endwith %}
 
             <!-- Formulario -->
-            <form method="POST" action="{{ url_for('bp_auth.login') }}">
+            <form method="POST" action="{{ url_for('bp_auth.login') }}" id="loginForm" novalidate>
                 <div class="mb-3">
-                    <label for="identifier" class="form-label small fw-semibold text-secondary">
-                        Correo electrónico
+                    <label for="identifier" class="form-label small fw-bold" style="color: #1e3a8a;">
+                        Correo electrónico o usuario
                     </label>
                     <div class="input-group input-group-custom">
-                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <span class="input-group-text"><i class="bi bi-envelope-at"></i></span>
                         <input
                             type="text"
                             class="form-control"
@@ -166,16 +311,20 @@
                             placeholder="admin@sindtrans.bo"
                             required
                             autofocus
+                            autocomplete="username"
                         >
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label small fw-semibold text-secondary">
-                        Contraseña
-                    </label>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <label for="password" class="form-label small fw-bold mb-1" style="color: #1e3a8a;">
+                            Contraseña
+                        </label>
+                        <span id="passwordHintText" class="small fw-semibold" style="font-size: 0.73rem; color: #475569;"></span>
+                    </div>
                     <div class="input-group input-group-custom">
-                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
                         <input
                             type="password"
                             class="form-control"
@@ -183,53 +332,149 @@
                             name="password"
                             placeholder="••••••••••••"
                             required
+                            autocomplete="current-password"
                         >
                         <button
                             type="button"
-                            class="btn btn-link text-secondary px-3"
+                            class="btn btn-toggle-pass px-3"
                             id="togglePassword"
                             aria-label="Mostrar contraseña"
+                            title="Mostrar u ocultar contraseña"
                         >
                             <i class="bi bi-eye" id="toggleIcon"></i>
                         </button>
+                    </div>
+                    <div class="strength-meter" aria-hidden="true">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <div id="capsLockHint" class="caps-hint" role="status">
+                        <i class="bi bi-capslock-fill me-1"></i>Bloq Mayús está activado
                     </div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between mb-4 small">
                     <div class="form-check m-0">
-                        <input class="form-check-input" type="checkbox" id="remember" name="remember" checked>
-                        <label class="form-check-label text-secondary" for="remember">
-                            Recordarme
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="remember"
+                            name="remember"
+                            checked
+                            style="border-color: #2563eb;"
+                        >
+                        <label class="form-check-label fw-medium" for="remember" style="color: #1e3a8a;">
+                            Recordarme en este equipo
                         </label>
                     </div>
-                    <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none fw-medium" style="color: var(--sind-btn);">
+                    <a href="{{ url_for('bp_core.index') }}" class="text-decoration-none fw-semibold" style="color: #1d4ed8;">
                         ¿Olvidaste tu contraseña?
                     </a>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-login w-100 text-white">
-                    Iniciar sesión <i class="bi bi-arrow-right ms-1"></i>
+                <button type="submit" class="btn btn-login w-100" id="submitLoginBtn">
+                    <span id="submitBtnText">Iniciar sesión</span>
+                    <i class="bi bi-arrow-right ms-1" id="submitBtnIcon"></i>
                 </button>
             </form>
 
             <!-- Pie del panel -->
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top small text-muted" style="font-size: 0.75rem;">
+            <div class="login-footer-box d-flex flex-wrap align-items-center justify-content-between gap-2 small" style="font-size: 0.76rem;">
                 <span><i class="bi bi-shield-check me-1"></i>Acceso seguro y protegido</span>
-                <span>¿Necesitas ayuda? <strong class="text-dark fw-semibold">Contacta al administrador</strong></span>
+                <span>¿Necesitas ayuda? <strong class="fw-bold" style="color: #0f172a;">Contacta a directiva</strong></span>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const toggleBtn = document.getElementById('togglePassword');
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('toggleIcon');
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Saludo dinámico según la hora
+            const greetingEl = document.getElementById('dynamicGreetingBadge');
+            if (greetingEl) {
+                const hour = new Date().getHours();
+                if (hour < 12) {
+                    greetingEl.innerHTML = '<i class="bi bi-sunrise me-1"></i>Turno mañana';
+                } else if (hour < 19) {
+                    greetingEl.innerHTML = '<i class="bi bi-sun me-1"></i>Turno tarde';
+                } else {
+                    greetingEl.innerHTML = '<i class="bi bi-moon-stars me-1"></i>Jornada nocturna';
+                }
+            }
 
-        toggleBtn.addEventListener('click', () => {
-            const isPassword = passwordInput.type === 'password';
-            passwordInput.type = isPassword ? 'text' : 'password';
-            toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+            // 2. Mostrar / ocultar contraseña
+            const toggleBtn = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+
+            if (toggleBtn && passwordInput && toggleIcon) {
+                toggleBtn.addEventListener('click', () => {
+                    const isPassword = passwordInput.type === 'password';
+                    passwordInput.type = isPassword ? 'text' : 'password';
+                    toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            }
+
+            // 3. Medidor visual de entrada y detección de Bloq Mayús (Caps Lock)
+            const strengthBar = document.getElementById('strengthBar');
+            const passwordHintText = document.getElementById('passwordHintText');
+            const capsHint = document.getElementById('capsLockHint');
+
+            function updatePasswordFeedback() {
+                if (!passwordInput || !strengthBar || !passwordHintText) return;
+                const len = passwordInput.value.length;
+                if (len === 0) {
+                    strengthBar.style.width = '0%';
+                    strengthBar.style.backgroundColor = 'transparent';
+                    passwordHintText.textContent = '';
+                } else if (len < 6) {
+                    strengthBar.style.width = '35%';
+                    strengthBar.style.backgroundColor = '#f59e0b';
+                    passwordHintText.textContent = 'Mínimo 6+ caracteres';
+                    passwordHintText.style.color = '#b45309';
+                } else if (len < 10) {
+                    strengthBar.style.width = '70%';
+                    strengthBar.style.backgroundColor = '#0284c7';
+                    passwordHintText.textContent = 'Longitud adecuada';
+                    passwordHintText.style.color = '#0369a1';
+                } else {
+                    strengthBar.style.width = '100%';
+                    strengthBar.style.backgroundColor = '#1d4ed8';
+                    passwordHintText.textContent = 'Clave robusta';
+                    passwordHintText.style.color = '#1e3a8a';
+                }
+            }
+
+            function checkCapsLock(event) {
+                if (!capsHint || typeof event.getModifierState !== 'function') return;
+                const capsOn = event.getModifierState('CapsLock');
+                capsHint.classList.toggle('active', capsOn);
+            }
+
+            if (passwordInput) {
+                passwordInput.addEventListener('input', updatePasswordFeedback);
+                passwordInput.addEventListener('keydown', checkCapsLock);
+                passwordInput.addEventListener('keyup', checkCapsLock);
+            }
+
+            // 4. Estado dinámico al enviar el formulario
+            const loginForm = document.getElementById('loginForm');
+            const submitBtn = document.getElementById('submitLoginBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+            const submitBtnIcon = document.getElementById('submitBtnIcon');
+            const identifierInput = document.getElementById('identifier');
+
+            if (loginForm && submitBtn) {
+                loginForm.addEventListener('submit', (e) => {
+                    if (!identifierInput.value.trim() || !passwordInput.value) {
+                        e.preventDefault();
+                        loginForm.reportValidity();
+                        return;
+                    }
+                    submitBtn.disabled = true;
+                    if (submitBtnText) submitBtnText.textContent = 'Verificando acceso...';
+                    if (submitBtnIcon) submitBtnIcon.className = 'spinner-border spinner-border-sm ms-2';
+                });
+            }
         });
     </script>
 </body>

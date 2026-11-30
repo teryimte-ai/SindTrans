@@ -5,12 +5,30 @@ from flask_login import login_required, current_user
 from sqlalchemy import func
 from blueprintapp.affiliates.models import Affiliate
 from blueprintapp.vehicles.models import Vehicle
-from blueprintapp.routes_manager.models import Route
+
 from blueprintapp.dispatches.models import RouteDispatch
 from blueprintapp.contributions.models import Contribution
 from blueprintapp.sanctions.models import Sanction
 from blueprintapp import db
 from blueprintapp.auth.utils import admin_required
+
+
+
+
+
+from blueprintapp.routes_manager.models import (
+    Route,
+    RouteGroup,
+    DailyRouteGroupAssignment,
+)
+DAYS_MON_SAT = [
+    (0, 'Lunes'),
+    (1, 'Martes'),
+    (2, 'Miércoles'),
+    (3, 'Jueves'),
+    (4, 'Viernes'),
+    (5, 'Sábado'),
+]
 
 bp_core = Blueprint('bp_core', __name__, template_folder='templates')
 
@@ -22,13 +40,21 @@ def _greeting_by_hour():
     if 12 <= hour < 19:
         return 'Buenas tardes'
     return 'Buenas noches'
-
-
 @bp_core.route('/')
 def index():
+    fecha_raw = request.args.get('fecha', '').strip()
+    try:
+        ref_date = datetime.strptime(fecha_raw, '%Y-%m-%d').date() if fecha_raw else date.today()
+    except ValueError:
+        ref_date = date.today()
+
+    week_start = ref_date - timedelta(days=ref_date.weekday())
+    today = date.today()
+
     affiliates_count = Affiliate.query.filter_by(is_active=True).count()
     vehicles_count = Vehicle.query.filter_by(is_active=True).count()
-    routes_count = Route.query.filter_by(is_active=True).count()
+    active_routes = Route.query.filter_by(is_active=True).order_by(Route.name.asc()).all()
+    routes_count = len(active_routes)
 
     total_ops = (
         RouteDispatch.query.count()
@@ -48,9 +74,49 @@ def index():
         'routes': routes_count,
         'traceability': traceability_pct,
     }
-    return render_template('core/index.html', hero_stats=hero_stats)
 
+    board_days = []
+    for idx, label in DAYS_MON_SAT:
+        d_date = week_start + timedelta(days=idx)
+        board_days.append({
+            'index': idx,
+            'label': label,
+            'date': d_date,
+            'is_today': (d_date == today or d_date == ref_date),
+        })
 
+    active_groups = RouteGroup.query.filter_by(is_active=True).order_by(RouteGroup.name.asc()).all()
+    board_rows = []
+    for grp in active_groups:
+        active_members = [m for m in grp.members if m.is_active]
+        cells = []
+        for idx, _ in DAYS_MON_SAT:
+            d_date = week_start + timedelta(days=idx)
+            asg = DailyRouteGroupAssignment.query.filter_by(
+                group_id=grp.id,
+                schedule_date=d_date,
+                is_active=True,
+            ).first()
+            cells.append({
+                'date': d_date,
+                'route': asg.route if asg and asg.route else None,
+                'is_today': (d_date == today or d_date == ref_date),
+            })
+        board_rows.append({
+            'group': grp,
+            'members_count': len(active_members),
+            'cells': cells,
+        })
+
+    return render_template(
+        'core/index.html',
+        hero_stats=hero_stats,
+        board_rows=board_rows,
+        board_days=board_days,
+        active_routes=active_routes,
+        week_start=week_start,
+        current_ref_date=ref_date,
+    )
 @bp_core.route('/dashboard')
 @login_required
 @admin_required
@@ -125,7 +191,7 @@ def dashboard():
 
     # Alertas pendientes: documentos próximos a vencer + sanciones activas + aportes pendientes
     pending_contributions_count = Contribution.query.filter_by(status='PENDIENTE').count()
-    pending_alerts = len(expiring_docs) + active_sanctions_count + pending_contributions_count
+    pending_alerts = active_sanctions_count + pending_contributions_count
 
     # Actividad reciente combinada
     recent_activities = []

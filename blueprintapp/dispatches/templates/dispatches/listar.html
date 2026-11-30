@@ -1,0 +1,594 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDTRANS | Hojas de Ruta (Lun–Sáb){% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --disp-navy: #0f172a;
+        --disp-blue-deep: #172554;
+        --disp-blue-dark: #1e3a8a;
+        --disp-blue-mid: #2563eb;
+        --disp-sky: #0284c7;
+        --disp-celeste-bg: #bae6fd;
+        --disp-celeste-soft: #e0f2fe;
+        --disp-celeste-tint: #eff6ff;
+        --disp-celeste-border: #38bdf8;
+    }
+
+    body, .main-column, main, .content-wrapper {
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.18) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--disp-navy) !important;
+    }
+
+    /* Banner Superior */
+    .module-header-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border: 2px solid var(--disp-celeste-border);
+        border-radius: 18px;
+        color: #eff6ff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .banner-subtext {
+        color: #bae6fd;
+    }
+
+    .btn-banner-ghost {
+        background-color: rgba(224, 242, 254, 0.16);
+        color: #eff6ff;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-banner-ghost:hover {
+        background-color: rgba(186, 230, 253, 0.28);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-banner-light {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 11px;
+        font-weight: 800;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-banner-light:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    /* Contenedores Celestes */
+    .table-card-sind {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid var(--disp-celeste-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
+        overflow: hidden;
+    }
+
+    .filter-bar-celeste {
+        background: linear-gradient(90deg, #dbeafe 0%, #e0f2fe 100%);
+        border-bottom: 1.5px solid #7dd3fc;
+    }
+
+    .celeste-body-surface {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+    }
+
+    .celeste-footer-bar {
+        background-color: #dbeafe;
+        border-top: 1.5px solid #7dd3fc;
+    }
+
+    /* Grilla Semanal */
+    .table-sind thead th {
+        background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
+        color: #172554;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-color: #7dd3fc !important;
+        padding: 0.78rem 0.75rem;
+    }
+
+    .col-group-min {
+        min-width: 155px;
+    }
+
+    .col-day-min {
+        min-width: 168px;
+    }
+
+    .day-subdate {
+        font-size: 0.72rem;
+        color: #1e3a8a;
+        font-weight: 700;
+    }
+
+    .table-sind tbody td {
+        padding: 0.75rem;
+        vertical-align: middle;
+        border-color: #93c5fd !important;
+        font-size: 0.86rem;
+        color: #0f172a;
+        background-color: #eff6ff;
+        transition: background-color 0.14s ease;
+    }
+
+    .table-sind tbody tr:nth-child(even) td {
+        background-color: #e0f2fe;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #bae6fd;
+    }
+
+    .grid-route-select {
+        background-color: #eff6ff !important;
+        border: 1.5px solid #7dd3fc !important;
+        border-radius: 9px !important;
+        color: #0f172a !important;
+        font-size: 0.82rem;
+        transition: all 0.15s ease;
+    }
+
+    .grid-route-select:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+    }
+
+    .grid-route-select.has-route {
+        background-color: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #064e3b !important;
+        font-weight: 700;
+    }
+
+    .btn-rotate-row {
+        background-color: #dbeafe;
+        color: #1e3a8a;
+        border: 1px solid #60a5fa;
+        border-radius: 7px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.16rem 0.45rem;
+        transition: background-color 0.15s ease;
+    }
+
+    .btn-rotate-row:hover {
+        background-color: #93c5fd;
+        color: #0f172a;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: 1.5px solid #60a5fa;
+        border-radius: 10px;
+        color: #eff6ff;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary-pro:hover {
+        filter: brightness(1.07);
+        color: #ffffff;
+    }
+
+    /* Tarjetas del resumen por días */
+    .day-summary-card {
+        background: linear-gradient(180deg, #e0f2fe 0%, #dbeafe 100%);
+        border: 1.5px solid #38bdf8;
+        border-radius: 14px;
+        padding: 0.95rem;
+        box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+    }
+
+    .day-entry-item {
+        background-color: #eff6ff;
+        border: 1px solid #7dd3fc;
+        border-radius: 10px;
+        padding: 0.6rem 0.7rem;
+    }
+
+    .plate-badge {
+        background-color: #172554;
+        color: #bae6fd;
+        border: 1px solid #38bdf8;
+        border-radius: 7px;
+        padding: 0.2rem 0.52rem;
+        font-weight: 800;
+        font-size: 0.78rem;
+        display: inline-block;
+    }
+
+    .filter-input-celeste {
+        background-color: #eff6ff !important;
+        border: 1.5px solid #38bdf8 !important;
+        border-radius: 9px !important;
+        color: #0f172a !important;
+    }
+
+    .status-pill-counter {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1px solid #7dd3fc;
+        border-radius: 999px;
+        padding: 0.22rem 0.7rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+</style>
+
+<!-- Banner Superior -->
+<div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none banner-subtext">Panel</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Hojas de Ruta</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">Hojas de Ruta — Programación Semanal (Lunes a Sábado)</h1>
+        <p class="mb-0 small banner-subtext">
+            Asigna qué grupo cumple cada ruta de Lunes a Sábado y revisa por día la operación programada.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('bp_routes.grupos') }}" class="btn btn-banner-ghost px-3 py-2 rounded-3">
+            <i class="bi bi-collection me-1"></i>Grupos y Choferes
+        </a>
+        <a href="{{ url_for('bp_routes.listar') }}" class="btn btn-banner-light px-3 py-2 rounded-3 shadow-sm">
+            <i class="bi bi-signpost-split me-1"></i>Rutas
+        </a>
+    </div>
+</div>
+
+<!-- 1. ASIGNACIÓN DE GRUPOS A RUTAS (LUNES A SÁBADO) -->
+<div class="table-card-sind overflow-hidden mb-4">
+    <div class="p-3 filter-bar-celeste d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h2 class="h6 fw-bold text-primary mb-0">
+                <i class="bi bi-calendar2-week-fill me-1"></i>
+                Asignar Grupo a Ruta (Lunes a Sábado)
+            </h2>
+            <small class="text-secondary">
+                Semana del
+                <strong>{{ week_days[0].date.strftime('%d/%m/%Y') if week_days else week_start.strftime('%d/%m/%Y') }}</strong>
+                (Lunes) al
+                <strong>{{ week_days[-1].date.strftime('%d/%m/%Y') if week_days else (week_start + timedelta(days=5)).strftime('%d/%m/%Y') }}</strong>
+                (Sábado)
+                &bull; <span id="assignedCellsBadge" class="fw-bold text-primary">0 asignaciones activas</span>
+            </small>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('bp_dispatches.listar', week=prev_week) }}" class="btn btn-outline-primary btn-sm fw-semibold">
+                <i class="bi bi-chevron-left"></i> Anterior
+            </a>
+            <a href="{{ url_for('bp_dispatches.listar') }}" class="btn btn-outline-primary btn-sm fw-semibold">
+                Semana Actual
+            </a>
+            <a href="{{ url_for('bp_dispatches.listar', week=next_week) }}" class="btn btn-outline-primary btn-sm fw-semibold">
+                Siguiente <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('bp_dispatches.listar', week=week_start.strftime('%Y-%m-%d')) }}" id="weeklyGridForm">
+        <input type="hidden" name="action" value="save_grid">
+        <input type="hidden" name="week" value="{{ week_start.strftime('%Y-%m-%d') }}">
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-sind mb-0 align-middle" id="weeklyMatrixTable">
+                <thead>
+                    <tr>
+                        <th class="col-group-min">Grupo</th>
+                        {% for day in week_days %}
+                        <th class="text-center col-day-min">
+                            <div>{{ day.label }}</div>
+                            <div class="day-subdate">{{ day.date.strftime('%d/%m/%Y') }}</div>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in groups %}
+                    {% set unit_count = g.members | selectattr('is_active') | list | length %}
+                    {% set group_days = matrix.get(g.id, {}).get('days', {}) %}
+                    <tr class="matrix-group-row" data-group-id="{{ g.id }}">
+                        <td>
+                            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                                <span class="fw-bold text-primary">{{ g.name }}</span>
+                                <button
+                                    type="button"
+                                    class="btn-rotate-row rotate-day-btn"
+                                    data-group-id="{{ g.id }}"
+                                    title="Rotar rutas de esta fila un día (Lun–Sáb)"
+                                >
+                                    <i class="bi bi-arrow-repeat"></i> Rotar
+                                </button>
+                            </div>
+                            <span class="badge bg-info-subtle text-dark border border-info small">
+                                {{ unit_count }} {{ 'chofer' if unit_count == 1 else 'choferes' }}
+                            </span>
+                        </td>
+                        {% for day in week_days %}
+                        {% set assign_obj = group_days.get(day.index) %}
+                        {% set selected_route_id = assign_obj.route_id if assign_obj else None %}
+                        <td>
+                            <select
+                                name="route_{{ g.id }}_{{ day.index }}"
+                                class="form-select form-select-sm grid-route-select {% if selected_route_id %}has-route{% endif %}"
+                            >
+                                <option value="">-- Sin ruta --</option>
+                                {% for r in active_routes %}
+                                    <option value="{{ r.id }}" {% if selected_route_id == r.id %}selected{% endif %}>
+                                        {{ r.name }} (Bs {{ "%.2f"|format(r.fare) }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-secondary">
+                            No hay grupos activos. Crea rutas para generar grupos automáticamente.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if groups %}
+        <div class="p-3 celeste-footer-bar d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <label for="shiftSelect" class="small fw-bold text-primary mb-0">Turno:</label>
+                <select name="shift" id="shiftSelect" class="form-select form-select-sm filter-input-celeste" style="width: auto;">
+                    <option value="MAÑANA" selected>MAÑANA</option>
+                    <option value="TARDE">TARDE</option>
+                    <option value="COMPLETO">COMPLETO</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary-pro btn-sm fw-bold px-4 py-2 shadow-sm">
+                <i class="bi bi-check2-circle me-1"></i>Guardar y Generar Hojas de Ruta
+            </button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- 2. POR DÍAS (LUNES A SÁBADO): QUÉ GRUPO ESTÁ CUMPLIENDO QUÉ RUTA -->
+<div class="table-card-sind overflow-hidden mb-4">
+    <div class="p-3 filter-bar-celeste">
+        <h2 class="h6 fw-bold text-primary mb-0">
+            <i class="bi bi-list-check me-1"></i>
+            Detalle por Días: Qué Grupo Cumple Cada Ruta (Lunes a Sábado)
+        </h2>
+    </div>
+    <div class="p-3 celeste-body-surface">
+        <div class="row g-3">
+            {% for bloque in daily_summary %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="day-summary-card h-100">
+                    <div class="d-flex align-items-center justify-content-between pb-2 mb-2" style="border-bottom: 1.5px solid #7dd3fc;">
+                        <span class="fw-bold text-primary">{{ bloque.label }}</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ bloque.date.strftime('%d/%m/%Y') }}
+                        </span>
+                    </div>
+
+                    {% if bloque.entries %}
+                        <ul class="list-unstyled mb-0 small">
+                            {% for item in bloque.entries %}
+                            <li class="mb-2 day-entry-item">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="badge bg-primary fw-bold">{{ item.group.name }}</span>
+                                    <span class="text-secondary fw-semibold">{{ item.units_count }} {{ 'unidad' if item.units_count == 1 else 'unidades' }}</span>
+                                </div>
+                                <div class="fw-bold text-dark mt-1">{{ item.route.name }}</div>
+                                <div class="text-secondary" style="font-size: 0.78rem;">
+                                    {{ item.route.origin }} &rarr; {{ item.route.destination }} &bull; <strong class="text-success">Bs {{ "%.2f"|format(item.route.fare) }}</strong>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-secondary small py-3 text-center">
+                            Sin grupos/rutas asignados este día.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 3. HOJAS DE RUTA GENERADAS EN LA SEMANA -->
+<div class="table-card-sind overflow-hidden">
+    <div class="p-3 filter-bar-celeste d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h2 class="h6 fw-bold text-primary mb-0">
+            <i class="bi bi-file-earmark-text me-1"></i>
+            Hojas de Ruta Emitidas ({{ dispatches|length }})
+        </h2>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <select id="dispatchStatusFilter" class="form-select form-select-sm filter-input-celeste" style="width: auto;">
+                <option value="">Todos los estados</option>
+                <option value="REGISTRADO">REGISTRADO</option>
+                <option value="COMPLETADO">COMPLETADO</option>
+                <option value="ANULADO">ANULADO</option>
+            </select>
+            <input
+                type="text"
+                id="dispatchSearchInput"
+                class="form-control form-control-sm filter-input-celeste"
+                style="max-width: 220px;"
+                placeholder="Buscar ruta, placa o chofer..."
+                autocomplete="off"
+            >
+            <span id="visibleDispatchesBadge" class="status-pill-counter">
+                {{ dispatches|length }} hoja(s)
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0" id="dispatchesIssuedTable">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Turno</th>
+                    <th>Ruta</th>
+                    <th>Vehículo</th>
+                    <th>Chofer</th>
+                    <th>Tarifa</th>
+                    <th>Estado</th>
+                    <th>Detalle</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in dispatches %}
+                {% set d_search = ((d.route.name if d.route else '') ~ ' ' ~ (d.vehicle.plate if d.vehicle else '') ~ ' ' ~ (d.driver.name if d.driver else '') ~ ' ' ~ (d.observation or '') ~ ' ' ~ d.shift) | lower %}
+                <tr class="dispatch-row" data-status="{{ d.status }}" data-search="{{ d_search }}">
+                    <td class="fw-semibold">{{ d.mark_date.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ d.shift }}</td>
+                    <td class="fw-bold text-primary">{{ d.route.name if d.route else '-' }}</td>
+                    <td><span class="plate-badge">{{ d.vehicle.plate if d.vehicle else '-' }}</span></td>
+                    <td>{{ d.driver.name if d.driver else '-' }}</td>
+                    <td class="fw-bold text-success">Bs {{ "%.2f"|format(d.amount or 0) }}</td>
+                    <td>
+                        {% if d.status == 'COMPLETADO' %}
+                            <span class="badge text-bg-success">{{ d.status }}</span>
+                        {% elif d.status == 'ANULADO' %}
+                            <span class="badge text-bg-secondary">{{ d.status }}</span>
+                        {% else %}
+                            <span class="badge text-bg-info">{{ d.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-secondary">{{ d.observation or '' }}</td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            {% if d.status == 'REGISTRADO' %}
+                            <form method="POST" action="{{ url_for('bp_dispatches.completar', dispatch_id=d.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-outline-success" title="Marcar completada">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('bp_dispatches.anular', dispatch_id=d.id) }}" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger" title="Anular hoja">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center py-4 text-secondary">
+                        Aún no hay hojas de ruta generadas para esta semana.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="dispatchEmptyFilterRow" class="d-none">
+                    <td colspan="9" class="text-center py-3 text-secondary">
+                        Ninguna hoja de ruta coincide con el filtro aplicado.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const gridSelects = document.querySelectorAll('#weeklyMatrixTable select.grid-route-select');
+    const assignedBadge = document.getElementById('assignedCellsBadge');
+
+    function refreshGridHighlights() {
+        let count = 0;
+        gridSelects.forEach(sel => {
+            const active = Boolean(sel.value);
+            sel.classList.toggle('has-route', active);
+            if (active) count++;
+        });
+        if (assignedBadge) {
+            assignedBadge.textContent = count === 1 ? '1 asignación activa' : `${count} asignaciones activas`;
+        }
+    }
+
+    gridSelects.forEach(sel => {
+        sel.addEventListener('change', refreshGridHighlights);
+    });
+    refreshGridHighlights();
+
+    // Rotación de fila (desplaza valores de Lunes..Sábado un paso a la derecha)
+    document.querySelectorAll('.rotate-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const row = btn.closest('tr.matrix-group-row');
+            if (!row) return;
+            const selects = Array.from(row.querySelectorAll('select.grid-route-select'));
+            if (selects.length < 2) return;
+            const values = selects.map(s => s.value);
+            const rotated = [values[values.length - 1], ...values.slice(0, values.length - 1)];
+            selects.forEach((s, idx) => {
+                s.value = rotated[idx];
+            });
+            refreshGridHighlights();
+        });
+    });
+
+    // Filtro en vivo para hojas de ruta emitidas
+    const statusFilter = document.getElementById('dispatchStatusFilter');
+    const searchFilter = document.getElementById('dispatchSearchInput');
+    const dispatchRows = document.querySelectorAll('#dispatchesIssuedTable tbody tr.dispatch-row');
+    const visibleBadge = document.getElementById('visibleDispatchesBadge');
+    const emptyRow = document.getElementById('dispatchEmptyFilterRow');
+
+    function filterDispatches() {
+        if (!dispatchRows.length) return;
+        const stVal = statusFilter ? statusFilter.value : '';
+        const qVal = (searchFilter ? searchFilter.value : '').trim().toLowerCase();
+        let visible = 0;
+
+        dispatchRows.forEach(row => {
+            const rowSt = row.dataset.status || '';
+            const rowHay = row.dataset.search || '';
+            const matchSt = !stVal || rowSt === stVal;
+            const matchQ = !qVal || rowHay.includes(qVal);
+            const show = matchSt && matchQ;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (visibleBadge) {
+            visibleBadge.textContent = `${visible} hoja(s)`;
+        }
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visible > 0);
+        }
+    }
+
+    if (statusFilter) statusFilter.addEventListener('change', filterDispatches);
+    if (searchFilter) searchFilter.addEventListener('input', filterDispatches);
+});
+</script>
+{% endblock %}

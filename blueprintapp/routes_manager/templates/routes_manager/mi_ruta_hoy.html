@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}SINDTRANS | Mi Grupo y Ruta del Día{% endblock %}
+
+{% block content %}
+<style>
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
+    }
+
+    .affiliate-banner-pro {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .kpi-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.09);
+    }
+
+    .table-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        overflow: hidden;
+    }
+
+    .panel-header-celeste {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
+        color: #1e3a8a;
+    }
+
+    .table-sind thead th {
+        background-color: #dbeafe;
+        color: #1e3a8a;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #93c5fd;
+        padding: 0.85rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e0f2fe;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #eff6ff;
+    }
+
+    .table-sind tbody tr.row-target-day td {
+        background-color: #eff6ff;
+        border-top: 1.5px solid #60a5fa;
+        border-bottom: 1.5px solid #60a5fa;
+    }
+
+    .plate-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+        padding: 0.25rem 0.65rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+
+    .route-box-celeste {
+        background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+        border: 1.5px solid #93c5fd;
+        border-radius: 14px;
+    }
+</style>
+
+{% set dias_semana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] %}
+
+<!-- Banner Superior con Filtro de Fecha -->
+<div class="affiliate-banner-pro p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge bg-white text-primary fw-bold px-2 py-1">
+                {{ dias_semana[target_date.weekday()] }} · {{ target_date.strftime('%d/%m/%Y') }}
+            </span>
+            {% if affiliate %}
+                <span class="badge bg-info text-dark fw-semibold px-2 py-1">Interno {{ affiliate.internal_number }}</span>
+            {% endif %}
+        </div>
+        <h1 class="h3 fw-bold mb-1">Mi Grupo y Ruta del Día</h1>
+        <p class="mb-0 small opacity-75">
+            {% if affiliate %}
+                Afiliado: <strong>{{ affiliate.name }}</strong> · Consulta tu ruta asignada y hojas de ruta semanales.
+            {% else %}
+                Consulta tu asignación diaria de ruta y programación semanal.
+            {% endif %}
+        </p>
+    </div>
+
+    <form method="GET" class="d-flex align-items-center gap-2 bg-white bg-opacity-10 p-2 rounded-3 border border-white border-opacity-25">
+        <input
+            type="date"
+            name="fecha"
+            class="form-control form-control-sm fw-semibold"
+            value="{{ target_date.isoformat() }}"
+        >
+        <button type="submit" class="btn btn-light text-primary btn-sm fw-bold px-3">
+            <i class="bi bi-search me-1"></i>Consultar
+        </button>
+    </form>
+</div>
+
+<!-- Tarjetas de Grupo y Ruta del Día -->
+{% if not affiliate %}
+    <div class="alert alert-warning border-warning-subtle rounded-4 shadow-sm">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Tu cuenta de usuario aún no está vinculada a un perfil de afiliado. Solicita al administrador vincular tu usuario en el módulo de <strong>Afiliados</strong>.
+    </div>
+{% elif memberships %}
+    <div class="row g-4">
+        {% for m in memberships %}
+        {% set assignment = assignments_by_group.get(m.group_id) %}
+        <div class="col-lg-6">
+            <div class="kpi-card-celeste p-4 border-start border-4 border-primary h-100">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-3">
+                        <i class="bi bi-people-fill me-1"></i>{{ m.group.name }}
+                    </span>
+                    <span class="plate-badge">
+                        <i class="bi bi-bus-front me-1"></i>{{ m.vehicle.plate }}
+                    </span>
+                </div>
+
+                <div class="small text-muted mb-3 pb-2 border-bottom">
+                    <span><strong>Propietario:</strong> {{ m.vehicle.owner.name }}</span>
+                    <span class="mx-2">|</span>
+                    <span><strong>Chofer:</strong> {{ m.vehicle.driver.name if m.vehicle.driver else m.vehicle.owner.name }}</span>
+                </div>
+
+                {% if assignment and assignment.route %}
+                    <div class="route-box-celeste p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-primary fw-bold text-uppercase">
+                                Ruta asignada · {{ dias_semana[target_date.weekday()] }} {{ target_date.strftime('%d/%m/%Y') }}
+                            </span>
+                            <span class="badge text-bg-success px-2 py-1">
+                                Tarifa: Bs {{ "%.2f"|format(assignment.route.fare) }}
+                            </span>
+                        </div>
+
+                        <div class="fs-4 fw-bold text-dark mt-2">{{ assignment.route.name }}</div>
+                        <div class="fw-semibold text-primary mt-1">
+                            {{ assignment.route.origin }}
+                            <i class="bi bi-arrow-right mx-2 text-dark"></i>
+                            {{ assignment.route.destination }}
+                        </div>
+
+                        {% if assignment.observation %}
+                            <div class="small text-muted mt-2 pt-2 border-top border-primary-subtle">
+                                <i class="bi bi-info-circle-fill text-primary me-1"></i>{{ assignment.observation }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mb-0 rounded-3">
+                        <i class="bi bi-calendar-x me-1"></i>
+                        Aún no hay una ruta asignada para el <strong>{{ m.group.name }}</strong> el
+                        <strong>{{ dias_semana[target_date.weekday()] }} {{ target_date.strftime('%d/%m/%Y') }}</strong>.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info border-info-subtle rounded-4 shadow-sm">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        Tu vehículo aún no está asignado a ningún grupo activo.
+    </div>
+{% endif %}
+
+<!-- Tabla Semanal de Hojas de Ruta con Día de la Semana -->
+{% if my_dispatches %}
+{% set ns = namespace(total_bs=0.0) %}
+{% for d in my_dispatches %}
+    {% if d.status != 'ANULADO' %}
+        {% set ns.total_bs = ns.total_bs + (d.amount|float if d.amount is not none else 0.0) %}
+    {% endif %}
+{% endfor %}
+
+<div class="table-card-celeste mt-4">
+    <div class="p-3 panel-header-celeste d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-file-earmark-text-fill me-2"></i>
+            Mis Hojas de Ruta ({{ week_monday.strftime('%d/%m') }} al {{ week_sunday.strftime('%d/%m/%Y') }})
+        </h5>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary rounded-pill">{{ my_dispatches|length }} registros</span>
+            <span class="badge bg-success rounded-pill">Total semana: Bs {{ "%.2f"|format(ns.total_bs) }}</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Fecha</th>
+                    <th>Vehículo</th>
+                    <th>Ruta</th>
+                    <th>Turno</th>
+                    <th>Tarifa</th>
+                    <th class="text-end">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in my_dispatches %}
+                {% set is_selected_day = (d.mark_date == target_date) %}
+                <tr class="{% if is_selected_day %}row-target-day{% endif %}">
+                    <td>
+                        <span class="badge {% if is_selected_day %}bg-primary text-white{% else %}bg-primary-subtle text-primary border border-primary-subtle{% endif %} fw-bold">
+                            {{ dias_semana[d.mark_date.weekday()] }}
+                        </span>
+                    </td>
+                    <td class="fw-semibold">{{ d.mark_date.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <span class="plate-badge">
+                            {{ d.vehicle.plate if d.vehicle else ('#' ~ d.vehicle_id) }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if d.route %}
+                            <div class="fw-bold text-dark">{{ d.route.name }}</div>
+                            <small class="text-muted">{{ d.route.origin }} &rarr; {{ d.route.destination }}</small>
+                        {% else %}
+                            Ruta #{{ d.route_id }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-info-subtle text-dark border border-info">
+                            {{ d.shift.replace('GRP:', '') if d.shift else '—' }}
+                        </span>
+                    </td>
+                    <td class="fw-bold text-success">Bs {{ "%.2f"|format(d.amount or 0) }}</td>
+                    <td class="text-end">
+                        {% if d.status == 'COMPLETADO' %}
+                            <span class="badge rounded-pill text-bg-success">Completado</span>
+                        {% elif d.status == 'REGISTRADO' %}
+                            <span class="badge rounded-pill text-bg-primary">En Ruta</span>
+                        {% elif d.status == 'PROGRAMADO' %}
+                            <span class="badge rounded-pill text-bg-info">Programado</span>
+                        {% elif d.status == 'ANULADO' %}
+                            <span class="badge rounded-pill text-bg-secondary">Anulado</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-info">{{ d.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
