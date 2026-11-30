@@ -4,96 +4,125 @@
 
 {% block content %}
 <style>
+    :root {
+        --aff-navy: #0f172a;
+        --aff-blue-deep: #172554;
+        --aff-blue-dark: #1e3a8a;
+        --aff-blue-mid: #2563eb;
+        --aff-sky: #0284c7;
+        --aff-celeste-bg: #bae6fd;
+        --aff-celeste-soft: #e0f2fe;
+        --aff-celeste-tint: #eff6ff;
+        --aff-celeste-border: #38bdf8;
+    }
+
     /* Fondo celeste bajito en el área de trabajo para diferenciar del menú oscuro */
     body, .main-column, main {
         background-color: #dbeafe !important;
-        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
-        color: #0f172a !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--aff-navy) !important;
     }
 
     /* Banner Superior */
     .module-header-banner {
-        background: linear-gradient(135deg, #172554 0%, #1d4ed8 60%, #0284c7 100%);
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: linear-gradient(135deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border: 2px solid var(--aff-celeste-border);
         border-radius: 16px;
-        color: #ffffff;
-        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+        color: #eff6ff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .banner-subtext {
+        color: #bae6fd;
     }
 
     .btn-banner-cta {
         background-color: #0b1120;
-        color: #93c5fd;
-        border: 1px solid rgba(147, 197, 253, 0.55);
+        color: #bae6fd;
+        border: 1.5px solid #7dd3fc;
         border-radius: 11px;
         font-weight: 700;
         transition: all 0.2s ease;
     }
 
     .btn-banner-cta:hover {
-        background-color: #1e293b;
-        color: #ffffff;
+        background-color: #172554;
+        color: #eff6ff;
         transform: translateY(-1px);
     }
 
-    /* Tarjetas KPI claras sobre fondo celeste */
+    /* Tarjetas KPI sobre celeste */
     .kpi-card-celeste {
-        background: #f8fafc;
-        border: 1.5px solid #93c5fd;
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #38bdf8;
         border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.11);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .kpi-card-celeste:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+        box-shadow: 0 10px 22px rgba(29, 78, 216, 0.18);
+        border-color: #0284c7;
     }
+
+    .kpi-accent-blue { border-left: 4px solid #2563eb; }
+    .kpi-accent-sky { border-left: 4px solid #0284c7; }
+    .kpi-accent-emerald { border-left: 4px solid #10b981; }
+    .kpi-accent-slate { border-left: 4px solid #475569; }
+
+    .kpi-num-blue { color: #1d4ed8; }
+    .kpi-num-sky { color: #0369a1; }
+    .kpi-num-emerald { color: #047857; }
+    .kpi-num-navy { color: #0f172a; }
 
     /* Contenedor de Filtros y Tabla */
     .table-card-celeste {
-        background: #f8fafc;
-        border: 1.5px solid #93c5fd;
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #38bdf8;
         border-radius: 16px;
-        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
         overflow: hidden;
     }
 
     .filter-bar-celeste {
-        background-color: #eff6ff;
-        border-bottom: 1.5px solid #bfdbfe;
+        background: linear-gradient(90deg, #dbeafe 0%, #e0f2fe 100%);
+        border-bottom: 1.5px solid #7dd3fc;
     }
 
-    /* Campos de filtro en tema claro con borde azulado */
+    /* Campos de filtro en celeste claro con borde azulado */
     .form-control-pro,
     .form-select-pro {
-        background-color: #ffffff !important;
-        border: 1.5px solid #93c5fd !important;
+        background-color: #eff6ff !important;
+        border: 1.5px solid #7dd3fc !important;
         border-radius: 10px !important;
         color: #0f172a !important;
         font-size: 0.86rem;
         padding: 0.5rem 0.8rem;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
     .form-control-pro::placeholder {
-        color: #64748b !important;
+        color: #475569 !important;
         font-style: italic;
         opacity: 1;
     }
 
     .form-control-pro:focus,
     .form-select-pro:focus {
-        background-color: #ffffff !important;
+        background-color: #e0f2fe !important;
         border-color: #2563eb !important;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
         outline: none;
     }
 
     .input-group-text-pro {
-        background-color: #ffffff !important;
-        border: 1.5px solid #93c5fd !important;
+        background-color: #eff6ff !important;
+        border: 1.5px solid #7dd3fc !important;
         border-right: none !important;
-        color: #2563eb !important;
+        color: #1d4ed8 !important;
         border-radius: 10px 0 0 10px !important;
     }
 
@@ -105,35 +134,37 @@
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
         border: none;
         border-radius: 10px;
-        color: #ffffff;
+        color: #eff6ff;
+        transition: filter 0.15s ease, transform 0.15s ease;
     }
 
     .btn-primary-pro:hover {
-        background: linear-gradient(135deg, #1d4ed8, #1e40af);
-        color: #ffffff;
+        filter: brightness(1.07);
+        color: #eff6ff;
+        transform: translateY(-1px);
     }
 
     .btn-light-ghost {
-        background-color: #ffffff;
-        border: 1.5px solid #93c5fd;
+        background-color: #eff6ff;
+        border: 1.5px solid #7dd3fc;
         border-radius: 10px;
-        color: #334155;
+        color: #1e3a8a;
     }
 
     .btn-light-ghost:hover {
-        background-color: #dbeafe;
+        background-color: #bae6fd;
         color: #0f172a;
     }
 
-    /* Tabla Clara Azulada */
+    /* Tabla Celeste Azulada */
     .table-sind thead th {
-        background-color: #dbeafe;
-        color: #1e3a8a;
+        background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
+        color: #172554;
         font-size: 0.73rem;
-        font-weight: 700;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        border-bottom: 1.5px solid #93c5fd;
+        border-bottom: 1.5px solid #38bdf8;
         padding: 0.9rem 1rem;
         white-space: nowrap;
     }
@@ -141,14 +172,19 @@
     .table-sind tbody td {
         padding: 0.85rem 1rem;
         vertical-align: middle;
-        border-bottom: 1px solid #e0f2fe;
+        border-bottom: 1px solid #bae6fd;
         font-size: 0.88rem;
         color: #0f172a;
-        background-color: #ffffff;
+        background-color: #eff6ff;
+        transition: background-color 0.14s ease;
+    }
+
+    .table-sind tbody tr:nth-child(even) td {
+        background-color: #e0f2fe;
     }
 
     .table-sind tbody tr:hover td {
-        background-color: #eff6ff;
+        background-color: #bae6fd;
     }
 
     .table-sind tbody tr:last-child td {
@@ -162,64 +198,84 @@
         border-radius: 12px;
         object-fit: cover;
         border: 2px solid #2563eb;
-        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
     }
 
     .aff-photo-fallback {
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        background: #dbeafe;
+        background: linear-gradient(135deg, #dbeafe, #bae6fd);
         color: #1d4ed8;
-        font-weight: 700;
+        font-weight: 800;
         font-size: 0.88rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid #93c5fd;
+        border: 1.5px solid #38bdf8;
     }
 
-    /* Badges claros con buen contraste */
+    /* Badges con buen contraste */
     .badge-soft-blue {
         background-color: #dbeafe;
         color: #1d4ed8;
-        border: 1px solid #93c5fd;
+        border: 1px solid #60a5fa;
     }
 
     .badge-soft-cyan {
         background-color: #cffafe;
         color: #0e7490;
-        border: 1px solid #67e8f9;
+        border: 1px solid #22d3ee;
     }
 
     .badge-soft-indigo {
         background-color: #e0e7ff;
         color: #4338ca;
-        border: 1px solid #a5b4fc;
+        border: 1px solid #818cf8;
     }
 
     .badge-soft-emerald {
         background-color: #d1fae5;
         color: #047857;
-        border: 1px solid #6ee7b7;
+        border: 1px solid #34d399;
     }
 
     .badge-soft-slate {
-        background-color: #f1f5f9;
-        color: #475569;
-        border: 1px solid #cbd5e1;
+        background-color: #e2e8f0;
+        color: #334155;
+        border: 1px solid #94a3b8;
+    }
+
+    .copy-pill-btn {
+        cursor: pointer;
+        transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .copy-pill-btn:hover {
+        transform: scale(1.03);
+        background-color: #bfdbfe;
     }
 
     /* Botones de acción en tabla */
     .btn-action-light {
-        background-color: #f8fafc;
-        border: 1px solid #cbd5e1;
+        background-color: #e0f2fe;
+        border: 1px solid #7dd3fc;
         padding: 0.35rem 0.6rem;
         transition: all 0.15s ease;
     }
 
     .btn-action-light:hover {
-        background-color: #dbeafe;
+        background-color: #bae6fd;
+    }
+
+    .live-counter-pill {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1px solid #7dd3fc;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
     }
 </style>
 
@@ -227,15 +283,15 @@
 <div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div>
         <nav aria-label="breadcrumb" class="mb-1">
-            <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.6);">
+            <ol class="breadcrumb mb-0 small">
                 <li class="breadcrumb-item">
-                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a>
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none banner-subtext">Panel</a>
                 </li>
                 <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Afiliados</li>
             </ol>
         </nav>
         <h1 class="h3 fw-bold mb-1 text-white">Padrón de Afiliados</h1>
-        <p class="mb-0 small" style="color: rgba(255,255,255,0.88);">
+        <p class="mb-0 small banner-subtext">
             Registro fotográfico, credenciales internas y clasificación de socios y choferes.
         </p>
     </div>
@@ -247,27 +303,27 @@
 <!-- Tarjetas KPI -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #2563eb;">
+        <div class="kpi-card-celeste kpi-accent-blue p-3">
             <div class="small fw-semibold text-secondary mb-1">Afiliados Activos</div>
-            <div class="fs-3 fw-bold text-primary">{{ counts.activos }}</div>
+            <div class="fs-3 fw-bold kpi-num-blue">{{ counts.activos }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #0284c7;">
+        <div class="kpi-card-celeste kpi-accent-sky p-3">
             <div class="small fw-semibold text-secondary mb-1">Propietarios / Ambos</div>
-            <div class="fs-3 fw-bold" style="color: #0369a1;">{{ counts.propietarios }}</div>
+            <div class="fs-3 fw-bold kpi-num-sky">{{ counts.propietarios }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #10b981;">
+        <div class="kpi-card-celeste kpi-accent-emerald p-3">
             <div class="small fw-semibold text-secondary mb-1">Choferes / Ambos</div>
-            <div class="fs-3 fw-bold text-success">{{ counts.choferes }}</div>
+            <div class="fs-3 fw-bold kpi-num-emerald">{{ counts.choferes }}</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="kpi-card-celeste p-3" style="border-left: 4px solid #475569;">
+        <div class="kpi-card-celeste kpi-accent-slate p-3">
             <div class="small fw-semibold text-secondary mb-1">Total Padrón</div>
-            <div class="fs-3 fw-bold text-dark">{{ counts.total }}</div>
+            <div class="fs-3 fw-bold kpi-num-navy">{{ counts.total }}</div>
         </div>
     </div>
 </div>
@@ -275,7 +331,7 @@
 <!-- Filtros y Tabla -->
 <div class="table-card-celeste">
     <div class="filter-bar-celeste p-3">
-        <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" class="row g-2 align-items-center">
+        <form method="GET" action="{{ url_for('bp_affiliates.listar') }}" id="affiliatesFilterForm" class="row g-2 align-items-center">
             <div class="col-md-5">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text input-group-text-pro">
@@ -283,15 +339,17 @@
                     </span>
                     <input
                         type="text"
+                        id="liveSearchInput"
                         name="q"
                         class="form-control form-control-pro"
                         placeholder="Ej. INT-001, Mamani, 7845123 o 71234567..."
                         value="{{ q }}"
+                        autocomplete="off"
                     >
                 </div>
             </div>
             <div class="col-sm-4 col-md-3">
-                <select name="tipo" class="form-select form-select-sm form-select-pro">
+                <select id="liveTypeSelect" name="tipo" class="form-select form-select-sm form-select-pro">
                     <option value="">Todos los tipos</option>
                     <option value="PROPIETARIO" {% if tipo == 'PROPIETARIO' %}selected{% endif %}>Propietario</option>
                     <option value="CHOFER" {% if tipo == 'CHOFER' %}selected{% endif %}>Chofer</option>
@@ -299,7 +357,7 @@
                 </select>
             </div>
             <div class="col-sm-4 col-md-2">
-                <select name="estado" class="form-select form-select-sm form-select-pro">
+                <select id="liveStatusSelect" name="estado" class="form-select form-select-sm form-select-pro">
                     <option value="">Todos los estados</option>
                     <option value="activos" {% if estado == 'activos' %}selected{% endif %}>Activos</option>
                     <option value="inactivos" {% if estado == 'inactivos' %}selected{% endif %}>Inactivos</option>
@@ -309,17 +367,25 @@
                 <button type="submit" class="btn btn-primary-pro btn-sm w-100 fw-semibold">
                     <i class="bi bi-funnel me-1"></i>Filtrar
                 </button>
-                {% if q or tipo or estado %}
-                <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-light-ghost btn-sm" title="Limpiar filtros">
+                <button type="button" id="resetLiveFiltersBtn" class="btn btn-light-ghost btn-sm" title="Limpiar filtros">
                     <i class="bi bi-x-lg"></i>
-                </a>
-                {% endif %}
+                </button>
             </div>
         </form>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2" style="border-top: 1px dashed #7dd3fc;">
+            <span class="small text-secondary">
+                <i class="bi bi-lightning-charge-fill text-primary me-1"></i>
+                Filtro instantáneo activo en la tabla · Haz clic en un N° Interno o CI para copiarlo.
+            </span>
+            <span id="visibleAffiliatesCounter" class="live-counter-pill">
+                Mostrando {{ affiliates|length }} afiliado(s)
+            </span>
+        </div>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover table-sind mb-0">
+        <table class="table table-hover table-sind mb-0" id="affiliatesTable">
             <thead>
                 <tr>
                     <th>Foto</th>
@@ -334,7 +400,12 @@
             </thead>
             <tbody>
                 {% for aff in affiliates %}
-                <tr>
+                <tr
+                    class="affiliate-row"
+                    data-type="{{ aff.affiliate_type }}"
+                    data-status="{{ 'activos' if aff.is_active else 'inactivos' }}"
+                    data-search="{{ (aff.internal_number ~ ' ' ~ aff.name ~ ' ' ~ aff.document_id ~ ' ' ~ (aff.phone or '') ~ ' ' ~ (aff.address or '')) | lower }}"
+                >
                     <td>
                         {% if aff.photo_filename %}
                             <img
@@ -349,9 +420,14 @@
                         {% endif %}
                     </td>
                     <td>
-                        <span class="badge badge-soft-blue px-2 py-1 fw-bold">
+                        <button
+                            type="button"
+                            class="badge badge-soft-blue px-2 py-1 fw-bold copy-pill-btn"
+                            data-copy="{{ aff.internal_number }}"
+                            title="Copiar N° Interno"
+                        >
                             {{ aff.internal_number }}
-                        </span>
+                        </button>
                     </td>
                     <td>
                         <div class="fw-bold text-dark">{{ aff.name }}</div>
@@ -359,7 +435,11 @@
                         <small class="text-secondary"><i class="bi bi-geo-alt me-1 text-primary"></i>{{ aff.address }}</small>
                         {% endif %}
                     </td>
-                    <td class="fw-medium text-dark">{{ aff.document_id }}</td>
+                    <td class="fw-medium text-dark">
+                        <span class="copy-pill-btn px-1 rounded" data-copy="{{ aff.document_id }}" title="Copiar CI / Documento">
+                            {{ aff.document_id }}
+                        </span>
+                    </td>
                     <td>
                         {% if aff.affiliate_type == 'PROPIETARIO' %}
                             <span class="badge badge-soft-blue px-2 py-1">Propietario</span>
@@ -422,15 +502,99 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr>
+                <tr id="dbEmptyRow">
                     <td colspan="8" class="text-center py-5 text-secondary">
                         <i class="bi bi-people fs-2 d-block mb-2 text-primary"></i>
                         No se encontraron afiliados registrados con los criterios actuales.
                     </td>
                 </tr>
                 {% endfor %}
+                <tr id="liveFilterEmptyRow" class="d-none">
+                    <td colspan="8" class="text-center py-4 text-secondary">
+                        <i class="bi bi-search fs-4 d-block mb-1 text-primary"></i>
+                        Ningún afiliado coincide con el filtro escrito.
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('liveSearchInput');
+    const typeSelect = document.getElementById('liveTypeSelect');
+    const statusSelect = document.getElementById('liveStatusSelect');
+    const resetBtn = document.getElementById('resetLiveFiltersBtn');
+    const rows = document.querySelectorAll('#affiliatesTable tbody tr.affiliate-row');
+    const counterBadge = document.getElementById('visibleAffiliatesCounter');
+    const liveEmptyRow = document.getElementById('liveFilterEmptyRow');
+
+    function updateTableFilter() {
+        if (!rows.length) return;
+        const qVal = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const tVal = typeSelect ? typeSelect.value : '';
+        const sVal = statusSelect ? statusSelect.value : '';
+
+        let visibleCount = 0;
+        rows.forEach(row => {
+            const hay = row.dataset.search || '';
+            const rowType = row.dataset.type || '';
+            const rowStatus = row.dataset.status || '';
+
+            const matchText = !qVal || hay.includes(qVal);
+            const matchType = !tVal || rowType === tVal;
+            const matchStatus = !sVal || rowStatus === sVal;
+
+            const show = matchText && matchType && matchStatus;
+            row.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        if (counterBadge) {
+            counterBadge.textContent = `Mostrando ${visibleCount} afiliado(s)`;
+        }
+        if (liveEmptyRow) {
+            liveEmptyRow.classList.toggle('d-none', visibleCount > 0);
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', updateTableFilter);
+    if (typeSelect) typeSelect.addEventListener('change', updateTableFilter);
+    if (statusSelect) statusSelect.addEventListener('change', updateTableFilter);
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            if (typeSelect) typeSelect.value = '';
+            if (statusSelect) statusSelect.value = '';
+            updateTableFilter();
+            window.history.replaceState({}, '', '{{ url_for("bp_affiliates.listar") }}');
+            if (searchInput) searchInput.focus();
+        });
+    }
+
+    // Copiar N° Interno o CI con confirmación visual rápida
+    document.querySelectorAll('.copy-pill-btn').forEach(el => {
+        el.addEventListener('click', async () => {
+            const text = el.dataset.copy;
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                const originalTitle = el.getAttribute('title') || '';
+                el.setAttribute('title', '¡Copiado!');
+                el.classList.add('border-success');
+                setTimeout(() => {
+                    el.setAttribute('title', originalTitle);
+                    el.classList.remove('border-success');
+                }, 1100);
+            } catch (_) {
+                // Ignorar si el navegador bloquea el portapapeles
+            }
+        });
+    });
+
+    updateTableFilter();
+});
+</script>
 {% endblock %}

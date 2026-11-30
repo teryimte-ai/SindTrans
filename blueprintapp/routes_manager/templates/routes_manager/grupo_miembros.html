@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+
+{% block title %}SINDTRANS | Unidades en {{ group.name }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --gm-navy: #0f172a;
+        --gm-blue-deep: #172554;
+        --gm-blue-dark: #1e3a8a;
+        --gm-blue-mid: #2563eb;
+        --gm-sky: #0284c7;
+        --gm-celeste-bg: #bae6fd;
+        --gm-celeste-soft: #e0f2fe;
+        --gm-celeste-tint: #eff6ff;
+        --gm-celeste-border: #38bdf8;
+    }
+
+    body, .main-column, main, .content-wrapper {
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.18) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--gm-navy) !important;
+    }
+
+    /* Banner Superior */
+    .module-header-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border: 2px solid var(--gm-celeste-border);
+        border-radius: 18px;
+        color: #eff6ff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .banner-subtext {
+        color: #bae6fd;
+    }
+
+    .btn-banner-back {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-banner-back:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    /* Tarjetas KPI */
+    .kpi-card-celeste {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #38bdf8;
+        border-radius: 14px;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.11);
+    }
+
+    .kpi-accent-blue { border-left: 4px solid #2563eb; }
+    .kpi-accent-emerald { border-left: 4px solid #10b981; }
+    .kpi-accent-sky { border-left: 4px solid #0284c7; }
+
+    /* Contenedores Celestes */
+    .table-card-sind {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #38bdf8;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
+        overflow: hidden;
+    }
+
+    .assign-zone-header {
+        background: linear-gradient(90deg, #dbeafe 0%, #e0f2fe 100%);
+        border-bottom: 1.5px solid #7dd3fc;
+        color: #1e3a8a;
+    }
+
+    .form-label-pro {
+        color: #1e3a8a;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+    }
+
+    .form-control-pro,
+    .form-select-pro {
+        background-color: #eff6ff !important;
+        border: 2px solid #38bdf8 !important;
+        border-radius: 10px !important;
+        color: #0f172a !important;
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding: 0.56rem 0.85rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .form-control-pro:focus,
+    .form-select-pro:focus {
+        background-color: #e0f2fe !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.2) !important;
+        outline: none;
+    }
+
+    .input-group-text-pro {
+        background-color: #bae6fd !important;
+        border: 2px solid #38bdf8 !important;
+        border-right: none !important;
+        color: #1e3a8a !important;
+        border-radius: 10px 0 0 10px !important;
+    }
+
+    .input-group .form-control-pro {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .selected-vehicle-preview {
+        background-color: #dbeafe;
+        border: 1.5px solid #60a5fa;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        color: #0f172a;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: 1.5px solid #60a5fa;
+        border-radius: 10px;
+        color: #eff6ff;
+        padding: 0.58rem 1rem;
+        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+        transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary-pro:hover {
+        filter: brightness(1.07);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    /* Tabla de Unidades */
+    .table-sind thead th {
+        background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
+        color: #172554;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #38bdf8;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.88rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #bae6fd;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #eff6ff;
+        transition: background-color 0.14s ease;
+    }
+
+    .table-sind tbody tr:nth-child(even) td {
+        background-color: #e0f2fe;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #bae6fd;
+    }
+
+    .table-sind tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .plate-badge {
+        background-color: #172554;
+        color: #bae6fd;
+        border: 1px solid #38bdf8;
+        border-radius: 8px;
+        padding: 0.24rem 0.62rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        display: inline-block;
+    }
+
+    .internal-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #60a5fa;
+        font-weight: 700;
+    }
+
+    .btn-remove-unit {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+        border-radius: 9px;
+        font-weight: 600;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-remove-unit:hover {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+</style>
+
+<!-- Banner Superior -->
+<div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none banner-subtext">Panel</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_routes.grupos') }}" class="text-decoration-none banner-subtext">Grupos</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">{{ group.name }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">Unidades en {{ group.name }}</h1>
+        <p class="mb-0 small banner-subtext">
+            Selecciona el vehículo; el sistema vincula automáticamente a su chofer y propietario registrados.
+        </p>
+    </div>
+    <a href="{{ url_for('bp_routes.grupos') }}" class="btn btn-banner-back px-3 py-2 shadow-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver a Grupos
+    </a>
+</div>
+
+<!-- Tarjetas KPI del Grupo -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="kpi-card-celeste kpi-accent-blue p-3">
+            <div class="small fw-semibold text-secondary mb-1">Unidades en {{ group.name }}</div>
+            <div class="fs-3 fw-bold text-primary">{{ active_members|length }}</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="kpi-card-celeste kpi-accent-emerald p-3">
+            <div class="small fw-semibold text-secondary mb-1">Vehículos Disponibles</div>
+            <div class="fs-3 fw-bold text-success">{{ vehicles|length }}</div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="kpi-card-celeste kpi-accent-sky p-3">
+            <div class="small fw-semibold text-secondary mb-1">Estado del Grupo</div>
+            <div class="fs-5 fw-bold text-info mt-1">
+                {{ 'Operativo' if active_members|length > 0 else 'Sin unidades' }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Panel para Agregar Vehículo -->
+<div class="table-card-sind mb-4">
+    <div class="assign-zone-header px-3 py-2 d-flex align-items-center justify-content-between">
+        <span class="small fw-bold">
+            <i class="bi bi-plus-square-fill me-1"></i>Asignar Vehículo y Chofer a {{ group.name }}
+        </span>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+            {{ vehicles|length }} disponible(s)
+        </span>
+    </div>
+
+    <div class="p-3">
+        <form method="POST" class="row g-2 align-items-end" id="addVehicleForm">
+            <div class="col-md-4">
+                <label for="vehicleQuickFilter" class="form-label-pro">Filtrar vehículos disponibles</label>
+                <div class="input-group">
+                    <span class="input-group-text input-group-text-pro"><i class="bi bi-search"></i></span>
+                    <input
+                        type="text"
+                        id="vehicleQuickFilter"
+                        class="form-control form-control-pro"
+                        placeholder="Placa, chofer o interno..."
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <label for="vehicleSelect" class="form-label-pro">
+                    Vehículo disponible (Placa — Chofer — Propietario)
+                </label>
+                <select name="vehicle_id" id="vehicleSelect" class="form-select form-select-pro" required>
+                    <option value="">-- Seleccionar vehículo --</option>
+                    {% for v in vehicles %}
+                        {% set chofer_txt = v.driver.name if v.driver else 'Conduce propietario' %}
+                        {% set prop_txt = v.owner.name if v.owner else 'Sin propietario' %}
+                        <option
+                            value="{{ v.id }}"
+                            data-plate="{{ v.plate }}"
+                            data-brand="{{ v.brand or 'Minibús' }}"
+                            data-internal="{{ v.internal_number or 'S/N' }}"
+                            data-driver="{{ chofer_txt }}"
+                            data-owner="{{ prop_txt }}"
+                        >
+                            {{ v.plate }}{% if v.internal_number %} (Int. {{ v.internal_number }}){% endif %} — Chofer: {{ chofer_txt }} — Prop.: {{ prop_txt }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary-pro w-100 fw-bold">
+                    <i class="bi bi-plus-circle-fill me-1"></i>Agregar al Grupo
+                </button>
+            </div>
+        </form>
+
+        <!-- Vista previa en vivo del vehículo seleccionado -->
+        <div id="vehicleSelectionPreview" class="selected-vehicle-preview mt-3 d-none">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                <div>
+                    <span class="badge bg-primary me-1">Unidad seleccionada</span>
+                    <strong id="prevPlate" class="text-dark"></strong>
+                    <span class="text-secondary">(<span id="prevBrand"></span> · Int. <span id="prevInternal"></span>)</span>
+                </div>
+                <div class="text-secondary">
+                    <i class="bi bi-person-badge-fill text-primary me-1"></i>Chofer: <strong id="prevDriver" class="text-dark"></strong>
+                    &bull; Propietario: <strong id="prevOwner" class="text-dark"></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de Unidades Asignadas -->
+<div class="table-card-sind overflow-hidden">
+    <div class="assign-zone-header px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="small fw-bold">
+            <i class="bi bi-bus-front-fill me-1"></i>Unidades Activas en {{ group.name }}
+        </span>
+        <input
+            type="text"
+            id="memberTableFilter"
+            class="form-control form-control-sm form-control-pro"
+            style="max-width: 240px;"
+            placeholder="Buscar en este grupo..."
+            autocomplete="off"
+        >
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0 align-middle" id="groupMembersTable">
+            <thead>
+                <tr>
+                    <th>Placa / Marca</th>
+                    <th>N° Interno</th>
+                    <th>Chofer Asignado</th>
+                    <th>Propietario</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in active_members %}
+                {% set conductor = m.vehicle.driver or m.vehicle.owner %}
+                {% set search_blob = (m.vehicle.plate ~ ' ' ~ (m.vehicle.brand or '') ~ ' ' ~ (conductor.internal_number if conductor else '') ~ ' ' ~ (m.vehicle.driver.name if m.vehicle.driver else '') ~ ' ' ~ (m.vehicle.owner.name if m.vehicle.owner else '')) | lower %}
+                <tr class="member-row" data-search="{{ search_blob }}">
+                    <td>
+                        <span class="plate-badge">{{ m.vehicle.plate }}</span>
+                        <div class="small text-secondary mt-1 fw-medium">{{ m.vehicle.brand or 'Sin marca' }}</div>
+                    </td>
+                    <td>
+                        <span class="badge internal-badge px-2 py-1">
+                            {{ conductor.internal_number if conductor and conductor.internal_number else '-' }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if m.vehicle.driver %}
+                            <span class="fw-bold text-primary">
+                                <i class="bi bi-person-badge me-1"></i>{{ m.vehicle.driver.name }}
+                            </span>
+                            <div class="small text-secondary">CI: {{ m.vehicle.driver.document_id }}</div>
+                        {% else %}
+                            <span class="badge bg-info-subtle text-dark border border-info-subtle">
+                                Conduce propietario ({{ m.vehicle.owner.name if m.vehicle.owner else 'Sin dato' }})
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-medium text-dark">
+                        {{ m.vehicle.owner.name if m.vehicle.owner else '—' }}
+                    </td>
+                    <td class="text-end">
+                        <form
+                            method="POST"
+                            action="{{ url_for('bp_routes.quitar_miembro_grupo', member_id=m.id) }}"
+                            class="remove-member-form d-inline"
+                            data-plate="{{ m.vehicle.plate }}"
+                        >
+                            <button type="submit" class="btn btn-sm btn-remove-unit px-3">
+                                <i class="bi bi-trash-fill me-1"></i>Quitar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-secondary">
+                        <i class="bi bi-bus-front fs-3 d-block mb-1 text-primary"></i>
+                        Este grupo aún no tiene vehículos asignados.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="memberEmptyFilterRow" class="d-none">
+                    <td colspan="5" class="text-center py-3 text-secondary">
+                        Ninguna unidad del grupo coincide con el filtro escrito.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Filtrado del <select> de vehículos disponibles y vista previa
+    const quickFilter = document.getElementById('vehicleQuickFilter');
+    const vehicleSelect = document.getElementById('vehicleSelect');
+    const previewBox = document.getElementById('vehicleSelectionPreview');
+    const prevPlate = document.getElementById('prevPlate');
+    const prevBrand = document.getElementById('prevBrand');
+    const prevInternal = document.getElementById('prevInternal');
+    const prevDriver = document.getElementById('prevDriver');
+    const prevOwner = document.getElementById('prevOwner');
+
+    const allOptions = vehicleSelect
+        ? Array.from(vehicleSelect.querySelectorAll('option')).filter(opt => opt.value !== '')
+        : [];
+
+    function updateVehiclePreview() {
+        if (!vehicleSelect || !previewBox) return;
+        const selected = vehicleSelect.options[vehicleSelect.selectedIndex];
+        if (!selected || !selected.value) {
+            previewBox.classList.add('d-none');
+            return;
+        }
+        prevPlate.textContent = selected.dataset.plate || '';
+        prevBrand.textContent = selected.dataset.brand || '';
+        prevInternal.textContent = selected.dataset.internal || 'S/N';
+        prevDriver.textContent = selected.dataset.driver || '';
+        prevOwner.textContent = selected.dataset.owner || '';
+        previewBox.classList.remove('d-none');
+    }
+
+    if (quickFilter && vehicleSelect) {
+        quickFilter.addEventListener('input', () => {
+            const term = quickFilter.value.trim().toLowerCase();
+            let firstMatch = null;
+            allOptions.forEach(opt => {
+                const match = !term || opt.textContent.toLowerCase().includes(term);
+                opt.hidden = !match;
+                if (match && !firstMatch) firstMatch = opt;
+            });
+            if (term && firstMatch) {
+                vehicleSelect.value = firstMatch.value;
+            } else if (!term) {
+                vehicleSelect.value = '';
+            }
+            updateVehiclePreview();
+        });
+    }
+
+    if (vehicleSelect) {
+        vehicleSelect.addEventListener('change', updateVehiclePreview);
+    }
+
+    // 2. Filtro instantáneo en la tabla de unidades del grupo
+    const memberFilter = document.getElementById('memberTableFilter');
+    const memberRows = document.querySelectorAll('#groupMembersTable tbody tr.member-row');
+    const memberEmptyRow = document.getElementById('memberEmptyFilterRow');
+
+    if (memberFilter && memberRows.length) {
+        memberFilter.addEventListener('input', () => {
+            const q = memberFilter.value.trim().toLowerCase();
+            let visible = 0;
+            memberRows.forEach(row => {
+                const show = !q || (row.dataset.search || '').includes(q);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            if (memberEmptyRow) {
+                memberEmptyRow.classList.toggle('d-none', visible > 0);
+            }
+        });
+    }
+
+    // 3. Confirmación limpia al quitar unidad del grupo
+    document.querySelectorAll('.remove-member-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            const plate = form.dataset.plate || 'esta unidad';
+            if (!confirm(`¿Retirar la unidad ${plate} del grupo?`)) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

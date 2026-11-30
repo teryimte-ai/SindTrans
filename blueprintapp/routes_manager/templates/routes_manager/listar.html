@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDTRANS | Rutas y Líneas{% endblock %}
+
+{% block content %}
+<style>
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
+    }
+
+    .module-header-banner,
+    .vehicles-banner-pro {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 16px;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .btn-banner-cta {
+        background-color: #0b1120;
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        border-radius: 11px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .btn-banner-cta:hover {
+        background-color: #1e293b;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .kpi-card-sind,
+    .kpi-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card-sind:hover,
+    .kpi-card-celeste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.14);
+    }
+
+    .table-card-sind,
+    .table-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        overflow: hidden;
+    }
+
+    .filter-bar-celeste {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: none;
+        border-radius: 10px;
+        color: #ffffff;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary-pro:hover {
+        color: #ffffff;
+        opacity: 0.94;
+        transform: translateY(-1px);
+    }
+
+    .table-sind thead th {
+        background-color: #dbeafe;
+        color: #1e3a8a;
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #93c5fd;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e0f2fe;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #eff6ff;
+    }
+
+    .plate-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+</style>
+
+<div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider-color: rgba(255,255,255,0.7);">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-white text-decoration-none opacity-75">Panel</a>
+                </li>
+                <li class="breadcrumb-item active text-white fw-semibold">Rutas</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1">Rutas, Tarifas y Recorridos</h1>
+        <p class="mb-0 small opacity-75">
+            Administra líneas de transporte, tramos origen-destino y tarifas. Cada ruta nueva genera automáticamente el siguiente grupo (A–Z).
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('bp_routes.crear') }}" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-3 shadow-sm">
+            <i class="bi bi-plus-circle-fill me-1"></i>Nueva Ruta
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-sind p-3 border-start border-4 border-primary">
+            <div class="text-muted small fw-semibold">Rutas Activas</div>
+            <div class="fs-3 fw-bold text-primary">{{ counts.activas }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-sind p-3 border-start border-4 border-info">
+            <div class="text-muted small fw-semibold">Unidades Asignadas</div>
+            <div class="fs-3 fw-bold text-info">{{ counts.asignaciones }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-sind p-3 border-start border-4 border-secondary">
+            <div class="text-muted small fw-semibold">Rutas Inactivas</div>
+            <div class="fs-3 fw-bold text-secondary">{{ counts.inactivas }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-sind p-3 border-start border-4 border-success">
+            <div class="text-muted small fw-semibold">Total Rutas</div>
+            <div class="fs-3 fw-bold text-success">{{ counts.total }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="table-card-sind overflow-hidden">
+    <div class="p-3 border-bottom filter-bar-celeste">
+        <form method="GET" action="{{ url_for('bp_routes.listar') }}" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white text-primary border-info-subtle">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control border-info-subtle"
+                        placeholder="Buscar por línea/nombre, origen o destino..."
+                        value="{{ q or '' }}"
+                    >
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <select name="estado" class="form-select form-select-sm border-info-subtle">
+                    <option value="">Todos los estados</option>
+                    <option value="activas" {% if estado == 'activas' %}selected{% endif %}>Activas</option>
+                    <option value="inactivas" {% if estado == 'inactivas' %}selected{% endif %}>Inactivas</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">Filtrar</button>
+                {% if q or estado %}
+                <a href="{{ url_for('bp_routes.listar') }}" class="btn btn-outline-secondary btn-sm" title="Limpiar">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0">
+            <thead>
+                <tr>
+                    <th>Línea / Ruta</th>
+                    <th>Recorrido (Origen &rarr; Destino)</th>
+                    <th>Tarifa</th>
+                    <th>Unidades</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in routes_list %}
+                {% set assigned_list = assignments_by_route.get(r.id, []) %}
+                {% set route_code = r.code if r.code is defined and r.code else ('R-' ~ r.id) %}
+                <tr>
+                    <td>
+                        <span class="badge bg-info-subtle text-dark border border-info px-2 py-1 fw-bold">
+                            {{ route_code }}
+                        </span>
+                        <div class="fw-bold text-dark mt-1">{{ r.name }}</div>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-primary">{{ r.origin }}</span>
+                        <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                        <span class="fw-semibold text-dark">{{ r.destination }}</span>
+                    </td>
+                    <td class="fw-bold text-success">Bs {{ "%.2f"|format(r.fare or 0) }}</td>
+                    <td>
+                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ assigned_list|length }} {{ 'unidad' if assigned_list|length == 1 else 'unidades' }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.is_active %}
+                            <span class="badge rounded-pill text-bg-success">Activa</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-secondary">Inactiva</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a
+                                href="{{ url_for('bp_routes.asignar', route_id=r.id) }}"
+                                class="btn btn-outline-info text-dark"
+                                title="Asignar vehículos"
+                            >
+                                <i class="bi bi-truck-front"></i>
+                            </a>
+                            <a
+                                href="{{ url_for('bp_routes.editar', route_id=r.id) }}"
+                                class="btn btn-outline-primary"
+                                title="Editar ruta"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <form
+                                method="POST"
+                                action="{{ url_for('bp_routes.toggle_estado', route_id=r.id) }}"
+                                class="d-inline"
+                                data-ruta="{{ r.name }}"
+                                onsubmit="return confirm('¿Cambiar estado de la ruta ' + this.dataset.ruta + '?');"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn {% if r.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                    title="{% if r.is_active %}Desactivar{% else %}Activar{% endif %}"
+                                >
+                                    <i class="bi {% if r.is_active %}bi-pause-circle{% else %}bi-play-circle{% endif %}"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-signpost-split fs-2 d-block mb-2 text-info"></i>
+                        No hay rutas registradas todavía. Crea la primera ruta con el botón superior.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

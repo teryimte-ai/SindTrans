@@ -5,58 +5,94 @@
 {% block content %}
 <style>
     :root {
-        --bg-canvas: #0b1120;
-        --bg-card: #131c31;
-        --bg-elevated: #1b2640;
-        --bg-input: #090e1a;
-        --border-subtle: #24324d;
-        --border-input: #334155;
-        --text-main: #f1f5f9;
-        --text-muted: #94a3b8;
-        --text-placeholder: #64748b;
+        --reg-navy: #0f172a;
+        --reg-blue-deep: #172554;
+        --reg-blue-dark: #1e3a8a;
+        --reg-blue-mid: #2563eb;
+        --reg-sky: #0284c7;
+        --reg-celeste-bg: #bae6fd;
+        --reg-celeste-soft: #e0f2fe;
+        --reg-celeste-tint: #eff6ff;
+        --reg-celeste-border: #38bdf8;
     }
 
     body, main, .content-wrapper {
-        background-color: var(--bg-canvas) !important;
-        color: var(--text-main);
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--reg-navy) !important;
+    }
+
+    .reg-breadcrumb-link {
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .reg-breadcrumb-active {
+        color: #0f172a;
     }
 
     .form-card-shell {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: 16px;
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid var(--reg-celeste-border);
+        border-radius: 18px;
         overflow: hidden;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 14px 32px rgba(23, 37, 84, 0.18);
     }
 
     .form-card-header {
-        background: linear-gradient(90deg, #172554 0%, #1d4ed8 100%);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        color: #ffffff;
+        background: linear-gradient(90deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border-bottom: 2px solid var(--reg-celeste-border);
+        color: #eff6ff;
         padding: 1.2rem 1.5rem;
     }
 
-    /* Estudio fotográfico en tema oscuro */
+    .header-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(186, 230, 253, 0.18);
+        border: 1px solid rgba(125, 211, 252, 0.45);
+        color: #eff6ff;
+    }
+
+    .header-badge-new {
+        background: rgba(186, 230, 253, 0.2);
+        color: #eff6ff;
+        border: 1px solid rgba(125, 211, 252, 0.5);
+    }
+
+    .header-subtext {
+        color: #bae6fd;
+    }
+
+    /* Estudio fotográfico sobre celeste */
     .photo-studio-box {
-        background-color: var(--bg-elevated);
-        border: 2px dashed #3b82f6;
+        background: linear-gradient(180deg, #e0f2fe 0%, #dbeafe 100%);
+        border: 2px dashed #0284c7;
         border-radius: 14px;
         padding: 1.35rem;
         text-align: center;
+    }
+
+    .photo-studio-title {
+        color: #1d4ed8;
+        letter-spacing: 0.04em;
     }
 
     .photo-preview-frame {
         width: 176px;
         height: 176px;
         border-radius: 16px;
-        background: var(--bg-input);
-        border: 2.5px solid #3b82f6;
+        background: #eff6ff;
+        border: 2.5px solid #2563eb;
         margin: 0 auto 1rem auto;
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 8px 20px rgba(29, 78, 216, 0.16);
     }
 
     .photo-preview-frame img,
@@ -66,52 +102,56 @@
         object-fit: cover;
     }
 
-    /* Etiquetas y campos de formulario con alta legibilidad */
+    .photo-placeholder-icon {
+        color: #2563eb;
+        opacity: 0.8;
+    }
+
+    .photo-helper-text {
+        font-size: 0.75rem;
+        color: #334155;
+    }
+
+    /* Etiquetas y campos en tema celeste */
     .form-label-pro {
-        color: #cbd5e1;
+        color: #1e3a8a;
         font-size: 0.8rem;
-        font-weight: 600;
+        font-weight: 700;
         margin-bottom: 0.38rem;
         display: block;
     }
 
     .form-control-pro,
     .form-select-pro {
-        background-color: var(--bg-input) !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #eff6ff !important;
+        border: 1.5px solid #7dd3fc !important;
         border-radius: 10px !important;
-        color: var(--text-main) !important;
+        color: #0f172a !important;
         padding: 0.6rem 0.85rem;
         font-size: 0.9rem;
         transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
-    /* Ajuste para que el icono de calendario en input[type="date"] se vea en dark mode */
-    input[type="date"].form-control-pro::-webkit-calendar-picker-indicator {
-        filter: invert(1) opacity(0.75);
-        cursor: pointer;
-    }
-
     .form-control-pro::placeholder,
     textarea.form-control-pro::placeholder {
-        color: var(--text-placeholder) !important;
+        color: #475569 !important;
         font-style: italic;
         opacity: 1;
     }
 
     .form-control-pro:focus,
     .form-select-pro:focus {
-        background-color: #0f172a !important;
-        border-color: #3b82f6 !important;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+        background-color: #e0f2fe !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
         outline: none;
     }
 
     .input-group-text-pro {
-        background-color: var(--bg-elevated) !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #dbeafe !important;
+        border: 1.5px solid #7dd3fc !important;
         border-right: none !important;
-        color: #60a5fa !important;
+        color: #1d4ed8 !important;
         border-radius: 10px 0 0 10px !important;
     }
 
@@ -121,44 +161,64 @@
 
     .btn-primary-pro {
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid #60a5fa;
         border-radius: 10px;
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        color: #eff6ff;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+        transition: filter 0.15s ease, transform 0.15s ease;
     }
 
     .btn-primary-pro:hover {
-        background: linear-gradient(135deg, #3b82f6, #2563eb);
-        color: #ffffff;
+        filter: brightness(1.07);
+        color: #eff6ff;
+        transform: translateY(-1px);
     }
 
-    .btn-dark-ghost {
-        background-color: var(--bg-elevated);
-        border: 1px solid var(--border-input);
+    .btn-celeste-ghost {
+        background-color: #eff6ff;
+        border: 1.5px solid #7dd3fc;
         border-radius: 10px;
-        color: #e2e8f0;
+        color: #1e3a8a;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .btn-dark-ghost:hover {
-        background-color: #243354;
-        color: #ffffff;
+    .btn-celeste-ghost:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+    }
+
+    .btn-clear-photo {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+        border-radius: 10px;
+    }
+
+    .btn-clear-photo:hover {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .status-switch-box {
+        background-color: #e0f2fe;
+        border: 1.5px solid #7dd3fc;
     }
 
     .form-switch .form-check-input {
         width: 2.6em;
         height: 1.35em;
-        background-color: #1e293b;
-        border-color: #475569;
+        background-color: #93c5fd;
+        border-color: #3b82f6;
         cursor: pointer;
     }
 
     .form-switch .form-check-input:checked {
-        background-color: #10b981;
-        border-color: #10b981;
+        background-color: #059669;
+        border-color: #059669;
     }
 
-    .border-dark-subtle {
-        border-color: var(--border-subtle) !important;
+    .form-footer-bar {
+        border-top: 1.5px solid #7dd3fc !important;
     }
 </style>
 
@@ -167,15 +227,15 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0 small">
             <li class="breadcrumb-item">
-                <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none" style="color: var(--text-muted);">Panel</a>
+                <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none reg-breadcrumb-link">Panel</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ url_for('bp_affiliates.listar') }}" class="text-decoration-none" style="color: var(--text-muted);">Afiliados</a>
+                <a href="{{ url_for('bp_affiliates.listar') }}" class="text-decoration-none reg-breadcrumb-link">Afiliados</a>
             </li>
-            <li class="breadcrumb-item active fw-semibold" style="color: var(--text-main);" aria-current="page">Nuevo Registro</li>
+            <li class="breadcrumb-item active fw-semibold reg-breadcrumb-active" aria-current="page">Nuevo Registro</li>
         </ol>
     </nav>
-    <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-dark-ghost btn-sm px-3">
+    <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-celeste-ghost btn-sm px-3 fw-semibold">
         <i class="bi bi-arrow-left me-1"></i>Volver al listado
     </a>
 </div>
@@ -183,20 +243,20 @@
 <div class="form-card-shell">
     <div class="form-card-header d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(255,255,255,0.14);">
-                <i class="bi bi-person-badge-fill fs-4 text-white"></i>
+            <div class="rounded-3 d-flex align-items-center justify-content-center header-icon-box">
+                <i class="bi bi-person-badge-fill fs-4"></i>
             </div>
             <div>
-                <h2 class="h5 fw-bold mb-0">Ficha de Registro de Afiliado</h2>
-                <small style="color: rgba(255,255,255,0.8);">Ingresa los datos personales y captura o sube la fotografía oficial.</small>
+                <h2 class="h5 fw-bold mb-0 text-white">Ficha de Registro de Afiliado</h2>
+                <small class="header-subtext">Ingresa los datos personales y captura o sube la fotografía oficial.</small>
             </div>
         </div>
-        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);">
+        <span class="badge rounded-pill px-3 py-2 fw-bold header-badge-new">
             NUEVO
         </span>
     </div>
 
-    <form method="POST" action="{{ url_for('bp_affiliates.crear') }}" enctype="multipart/form-data" autocomplete="off" class="p-4">
+    <form method="POST" action="{{ url_for('bp_affiliates.crear') }}" id="affiliateCreateForm" enctype="multipart/form-data" autocomplete="off" class="p-4">
         <input type="hidden" name="photo_data" id="photo_data" value="{{ form_data.get('photo_data', '') }}">
         <canvas id="cameraCanvas" class="d-none"></canvas>
 
@@ -204,13 +264,13 @@
             <!-- Columna Izquierda: Fotografía -->
             <div class="col-lg-4">
                 <div class="photo-studio-box h-100 d-flex flex-column justify-content-center">
-                    <div class="fw-bold small text-uppercase mb-2" style="color: #60a5fa; letter-spacing: 0.04em;">
+                    <div class="fw-bold small text-uppercase mb-2 photo-studio-title">
                         <i class="bi bi-camera-fill me-1"></i>Fotografía del Afiliado
                     </div>
 
                     <div class="photo-preview-frame" id="previewFrame">
-                        <div id="placeholderIcon" class="text-center px-2" style="color: var(--text-muted);">
-                            <i class="bi bi-person-bounding-box fs-1 d-block mb-1" style="color: #60a5fa; opacity: 0.75;"></i>
+                        <div id="placeholderIcon" class="text-center px-2 text-secondary">
+                            <i class="bi bi-person-bounding-box fs-1 d-block mb-1 photo-placeholder-icon"></i>
                             <span style="font-size: 0.75rem;">Sin fotografía</span>
                         </div>
                         <img id="photoPreviewImg" class="d-none" alt="Vista previa">
@@ -218,8 +278,8 @@
                     </div>
 
                     <div class="d-grid gap-2">
-                        <label for="photo_file" class="btn btn-dark-ghost btn-sm fw-semibold mb-0 py-2">
-                            <i class="bi bi-upload me-1 text-info"></i>Cargar desde equipo
+                        <label for="photo_file" class="btn btn-celeste-ghost btn-sm fw-semibold mb-0 py-2">
+                            <i class="bi bi-upload me-1 text-primary"></i>Cargar desde equipo
                         </label>
                         <input
                             type="file"
@@ -237,12 +297,12 @@
                             <i class="bi bi-camera me-1"></i>Capturar ahora
                         </button>
 
-                        <button type="button" id="btnClearPhoto" class="btn btn-sm fw-semibold d-none py-2" style="background: rgba(244,63,94,0.15); color: #fb7185; border: 1px solid rgba(244,63,94,0.35);">
+                        <button type="button" id="btnClearPhoto" class="btn btn-clear-photo btn-sm fw-semibold d-none py-2">
                             <i class="bi bi-trash me-1"></i>Quitar foto
                         </button>
                     </div>
 
-                    <small class="mt-3" style="font-size: 0.74rem; color: var(--text-muted);">
+                    <small class="mt-3 photo-helper-text">
                         Formatos: JPG, PNG o WEBP. También puedes usar la webcam del equipo.
                     </small>
                 </div>
@@ -425,7 +485,7 @@
                     </div>
 
                     <div class="col-12 pt-1">
-                        <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+                        <div class="p-3 rounded-3 d-flex align-items-center justify-content-between status-switch-box">
                             <div class="form-check form-switch mb-0">
                                 <input
                                     class="form-check-input"
@@ -435,20 +495,20 @@
                                     name="is_active"
                                     {% if form_data.get('is_active', 'on') %}checked{% endif %}
                                 >
-                                <label class="form-check-label small fw-semibold ms-2" style="color: var(--text-main);" for="is_active">
+                                <label class="form-check-label small fw-bold ms-2" style="color: #0f172a;" for="is_active">
                                     Afiliado activo en el padrón sindical
                                 </label>
                             </div>
-                            <span class="small d-none d-sm-inline" style="color: var(--text-muted);">Habilita aportes y operaciones</span>
+                            <span class="small d-none d-sm-inline fw-medium" style="color: #1e3a8a;">Habilita aportes y operaciones</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top border-dark-subtle">
-            <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-dark-ghost px-4">Cancelar</a>
-            <button type="submit" class="btn btn-primary-pro px-4 fw-semibold">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 form-footer-bar">
+            <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-celeste-ghost px-4 fw-semibold">Cancelar</a>
+            <button type="submit" class="btn btn-primary-pro px-4 fw-semibold" id="submitAffiliateBtn">
                 <i class="bi bi-check-circle-fill me-1"></i>Guardar Afiliado
             </button>
         </div>
@@ -486,7 +546,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btnClearPhoto.classList.remove('d-none');
     }
 
-    // Si vuelve del backend con una foto base64 ya guardada en photo_data, restaurar vista previa
     if (photoDataInput.value && photoDataInput.value.startsWith('data:image')) {
         showImagePreview(photoDataInput.value);
     }
@@ -534,6 +593,44 @@ document.addEventListener('DOMContentLoaded', () => {
         placeholderIcon.classList.remove('d-none');
         btnClearPhoto.classList.add('d-none');
     });
+
+    // Sugerencia automática de correo si el campo email está vacío y se escribe el nombre
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    let emailManuallyEdited = false;
+
+    if (emailInput) {
+        emailInput.addEventListener('input', () => {
+            emailManuallyEdited = emailInput.value.trim().length > 0;
+        });
+    }
+
+    if (nameInput && emailInput) {
+        nameInput.addEventListener('blur', () => {
+            if (emailManuallyEdited || emailInput.value.trim() !== '') return;
+            const clean = nameInput.value
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+            if (clean.length >= 2) {
+                const first = clean[0].replace(/[^a-z0-9]/g, '');
+                const last = clean[1].replace(/[^a-z0-9]/g, '');
+                if (first && last) {
+                    emailInput.value = `${first}.${last}@sindtrans.bo`;
+                }
+            }
+        });
+    }
+
+    // Liberar cámara al enviar o salir de la página
+    const formEl = document.getElementById('affiliateCreateForm');
+    if (formEl) {
+        formEl.addEventListener('submit', stopCamera);
+    }
+    window.addEventListener('beforeunload', stopCamera);
 });
 </script>
 {% endblock %}

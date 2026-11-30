@@ -3,109 +3,229 @@
 {% block title %}SINDTRANS | Mi Cuenta Sindical{% endblock %}
 
 {% block content %}
+<style>
+    body, .main-column, main {
+        background-color: #dbeafe !important;
+        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: #0f172a !important;
+    }
+
+    .affiliate-banner-pro {
+        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        color: #ffffff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    .kpi-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card-celeste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+    }
+
+    .panel-card-celeste {
+        background: #f8fafc;
+        border: 1.5px solid #93c5fd;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.1);
+        overflow: hidden;
+    }
+
+    .panel-header-celeste {
+        background-color: #eff6ff;
+        border-bottom: 1.5px solid #bfdbfe;
+        color: #1e3a8a;
+    }
+
+    .table-sind thead th {
+        background-color: #dbeafe;
+        color: #1e3a8a;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #93c5fd;
+        padding: 0.75rem 0.9rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 0.9rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e0f2fe;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #eff6ff;
+    }
+
+    .plate-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd;
+        border-radius: 8px;
+        padding: 0.3rem 0.65rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+</style>
+
+{% set ns = namespace(pend_multas=0, total_multas_bs=0.0, unidades_activas=0) %}
+{% for v in vehicles %}
+    {% if v.is_active %}
+        {% set ns.unidades_activas = ns.unidades_activas + 1 %}
+    {% endif %}
+{% endfor %}
+{% for s in sanctions %}
+    {% set s_monto = (s.fine_amount if s.fine_amount is defined and s.fine_amount is not none else (s.amount if s.amount is defined and s.amount is not none else 0))|float %}
+    {% if s.status in ('ACTIVA', 'PENDIENTE') %}
+        {% set ns.pend_multas = ns.pend_multas + 1 %}
+        {% set ns.total_multas_bs = ns.total_multas_bs + s_monto %}
+    {% endif %}
+{% endfor %}
+
 <div class="container-fluid px-0">
     <!-- Encabezado del Afiliado -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
-        <div class="p-4 text-white" style="background: linear-gradient(135deg, #091e3a 0%, #0d6efd 100%);">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    {% if affiliate.photo_filename %}
-                        <img
-                            src="{{ url_for('static', filename='uploads/affiliates/' ~ affiliate.photo_filename) }}"
-                            alt="{{ affiliate.name }}"
-                            class="rounded-4 border border-3 border-white shadow"
-                            style="width: 88px; height: 88px; object-fit: cover;"
-                        >
-                    {% else %}
-                        <div
-                            class="rounded-4 bg-white text-primary fw-bold fs-3 d-flex align-items-center justify-content-center shadow"
-                            style="width: 88px; height: 88px;"
-                        >
-                            {{ affiliate.name[:2]|upper }}
-                        </div>
-                    {% endif %}
+    <div class="affiliate-banner-pro p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                {% if affiliate.photo_filename %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/affiliates/' ~ affiliate.photo_filename) }}"
+                        alt="{{ affiliate.name }}"
+                        class="rounded-4 border border-3 border-white shadow"
+                        style="width: 88px; height: 88px; object-fit: cover;"
+                    >
+                {% else %}
+                    <div
+                        class="rounded-4 bg-white text-primary fw-bold fs-3 d-flex align-items-center justify-content-center shadow"
+                        style="width: 88px; height: 88px;"
+                    >
+                        {{ affiliate.name[:2]|upper }}
+                    </div>
+                {% endif %}
 
-                    <div>
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <span class="badge bg-white text-primary fw-bold px-2 py-1">{{ affiliate.internal_number }}</span>
-                            <span class="badge bg-info text-dark fw-semibold px-2 py-1">{{ affiliate.affiliate_type }}</span>
-                            <span class="badge {% if affiliate.is_active %}bg-success{% else %}bg-secondary{% endif %}">
-                                {{ 'Activo' if affiliate.is_active else 'Inactivo' }}
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-white text-primary fw-bold px-2 py-1">{{ affiliate.internal_number }}</span>
+                        <span class="badge bg-info text-dark fw-semibold px-2 py-1">{{ affiliate.affiliate_type }}</span>
+                        <span class="badge {% if affiliate.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ 'Activo' if affiliate.is_active else 'Inactivo' }}
+                        </span>
+                        {% if ns.pend_multas == 0 %}
+                            <span class="badge bg-light text-success border border-success-subtle fw-semibold">
+                                <i class="bi bi-shield-check me-1"></i>Sin multas pendientes
                             </span>
-                        </div>
-                        <h1 class="h4 fw-bold mb-1">{{ affiliate.name }}</h1>
-                        <div class="small opacity-75">
-                            CI: {{ affiliate.document_id }}
-                            {% if affiliate.phone %} · Cel: {{ affiliate.phone }}{% endif %}
-                            {% if affiliate.registration_date %} · Registro: {{ affiliate.registration_date.strftime('%d/%m/%Y') }}{% endif %}
-                        </div>
+                        {% else %}
+                            <span class="badge bg-warning text-dark fw-semibold">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ ns.pend_multas }} sanción(es) pendiente(s)
+                            </span>
+                        {% endif %}
+                    </div>
+                    <h1 class="h4 fw-bold mb-1">{{ affiliate.name }}</h1>
+                    <div class="small opacity-75">
+                        <i class="bi bi-person-vcard me-1"></i>CI: {{ affiliate.document_id }}
+                        {% if affiliate.phone %} · <i class="bi bi-telephone me-1"></i>Cel: {{ affiliate.phone }}{% endif %}
+                        {% if affiliate.registration_date %} · <i class="bi bi-calendar-check me-1"></i>Registro: {{ affiliate.registration_date.strftime('%d/%m/%Y') }}{% endif %}
                     </div>
                 </div>
+            </div>
 
-                <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-light btn-sm fw-semibold text-danger">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a href="{{ url_for('bp_auth.logout') }}" class="btn btn-light btn-sm fw-semibold text-danger px-3 py-2 rounded-3 shadow-sm">
                     <i class="bi bi-box-arrow-right me-1"></i>Cerrar sesión
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Tarjetas Resumen Rápido -->
+    <!-- Tarjetas Resumen Rápido (3 KPIs equilibrados) -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-4 border-primary h-100">
-                <div class="text-muted small fw-semibold">Mis Vehículos</div>
+        <div class="col-md-4">
+            <div class="kpi-card-celeste p-3 border-start border-4 border-primary h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted small fw-semibold">Mis Vehículos</span>
+                    <i class="bi bi-bus-front-fill text-primary fs-5"></i>
+                </div>
                 <div class="fs-3 fw-bold text-primary">{{ vehicles|length }}</div>
+                <div class="small text-muted">{{ ns.unidades_activas }} habilitada(s) para operar</div>
             </div>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-4 border-info h-100">
-                <div class="text-muted small fw-semibold">Rutas Asignadas</div>
-                <div class="fs-3 fw-bold text-info">{{ route_assignments|length }}</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-4 border-success h-100">
-                <div class="text-muted small fw-semibold">Aportes Registrados</div>
-                <div class="fs-3 fw-bold text-success">{{ contributions|length }}</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-4 border-warning h-100">
-                <div class="text-muted small fw-semibold">Sanciones</div>
+
+        <div class="col-md-4">
+            <div class="kpi-card-celeste p-3 border-start border-4 border-warning h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted small fw-semibold">Sanciones Registradas</span>
+                    <i class="bi bi-exclamation-octagon-fill text-warning fs-5"></i>
+                </div>
                 <div class="fs-3 fw-bold text-warning">{{ sanctions|length }}</div>
+                <div class="small text-muted">
+                    {% if ns.pend_multas > 0 %}
+                        <span class="text-danger fw-semibold">{{ ns.pend_multas }} activa(s) / pendiente(s)</span>
+                    {% else %}
+                        Historial disciplinario limpio
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="kpi-card-celeste p-3 border-start border-4 border-danger h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted small fw-semibold">Multas por Pagar</span>
+                    <i class="bi bi-cash-coin text-danger fs-5"></i>
+                </div>
+                <div class="fs-3 fw-bold text-danger">Bs {{ "%.2f"|format(ns.total_multas_bs) }}</div>
+                <div class="small text-muted">
+                    {% if ns.total_multas_bs > 0 %}
+                        Regularizar en secretaría sindical
+                    {% else %}
+                        Sin deuda pendiente
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Unidades, Grupo y Rutas -->
-    <div class="row g-4 mb-4">
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white fw-bold text-primary py-3 border-bottom">
-                    <i class="bi bi-bus-front-fill me-2"></i>Mis Unidades y Grupo Asignado
+    <!-- Unidades y Sanciones lado a lado -->
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="panel-card-celeste h-100">
+                <div class="panel-header-celeste fw-bold py-3 px-4 d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bus-front-fill me-2"></i>Mis Unidades y Rol</span>
+                    <span class="badge bg-primary rounded-pill">{{ vehicles|length }}</span>
                 </div>
-                <div class="card-body">
+                <div class="p-3 bg-white h-100">
                     {% if vehicles %}
                         <div class="list-group list-group-flush">
                             {% for v in vehicles %}
-                            <div class="list-group-item px-0 py-3">
+                            <div class="list-group-item px-2 py-3">
                                 <div class="d-flex justify-content-between align-items-start gap-2">
                                     <div>
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold me-1">
-                                            {{ v.plate }}
-                                        </span>
+                                        <span class="plate-badge me-1">{{ v.plate }}</span>
                                         <strong class="text-dark">{{ v.brand }}</strong>
                                         <span class="text-muted small">({{ v.model_year or 'Año N/D' }})</span>
-                                        <div class="small text-muted mt-1">
+                                        <div class="small text-muted mt-2 d-flex flex-wrap gap-1">
                                             {% if v.owner_id == affiliate.id %}
-                                                <span class="badge bg-light text-dark border">Propietario</span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Propietario</span>
                                             {% endif %}
                                             {% if v.driver_id == affiliate.id %}
-                                                <span class="badge bg-light text-dark border">Chofer</span>
+                                                <span class="badge bg-info-subtle text-dark border border-info-subtle">Chofer</span>
                                             {% endif %}
                                         </div>
                                     </div>
-                                    <span class="badge {% if v.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                                    <span class="badge rounded-pill {% if v.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
                                         {{ 'Habilitado' if v.is_active else 'Inactivo' }}
                                     </span>
                                 </div>
@@ -113,8 +233,8 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <div class="text-center py-4 text-muted small">
-                            <i class="bi bi-bus-front fs-3 d-block mb-2 opacity-50"></i>
+                        <div class="text-center py-5 text-muted small">
+                            <i class="bi bi-bus-front fs-2 d-block mb-2 text-primary opacity-50"></i>
                             Aún no tienes vehículos asociados como propietario o chofer.
                         </div>
                     {% endif %}
@@ -122,129 +242,65 @@
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white fw-bold text-primary py-3 border-bottom">
-                    <i class="bi bi-signpost-split-fill me-2"></i>Mis Rutas y Recorridos
-                </div>
-                <div class="card-body">
-                    {% if route_assignments %}
-                        {% for rv in route_assignments %}
-                        <div class="p-3 rounded-3 bg-light border mb-2">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-bold text-primary">
-                                    <i class="bi bi-geo-alt-fill me-1"></i>{{ rv.route.name }}
-                                </span>
-                                <span class="badge bg-primary">Bs {{ "%.2f"|format(rv.route.fare) }}</span>
-                            </div>
-                            <div class="small text-dark fw-medium">
-                                {{ rv.route.origin }} <i class="bi bi-arrow-right mx-1 text-muted"></i> {{ rv.route.destination }}
-                            </div>
-                            {% if rv.vehicle %}
-                            <div class="small text-muted mt-1">
-                                Unidad asignada: <strong>{{ rv.vehicle.plate }}</strong>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
+        <div class="col-lg-7">
+            <div class="panel-card-celeste h-100">
+                <div class="panel-header-celeste fw-bold py-3 px-4 d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-exclamation-octagon me-2"></i>Sanciones y Observaciones</span>
+                    {% if ns.total_multas_bs > 0 %}
+                        <span class="badge text-bg-danger">Deuda: Bs {{ "%.2f"|format(ns.total_multas_bs) }}</span>
                     {% else %}
-                        <div class="text-center py-4 text-muted small">
-                            <i class="bi bi-signpost-split fs-3 d-block mb-2 opacity-50"></i>
-                            No tienes rutas asignadas por el momento.
-                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Al día</span>
                     {% endif %}
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Aportes y Sanciones -->
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white fw-bold text-primary py-3 border-bottom">
-                    <i class="bi bi-wallet2 me-2"></i>Historial de Aportes Sindicales
-                </div>
-                <div class="card-body p-0">
+                <div class="bg-white">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 small">
-                            <thead class="table-light">
+                        <table class="table table-hover table-sind align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <th class="ps-3">Periodo</th>
-                                    <th>Concepto</th>
-                                    <th>Monto</th>
-                                    <th>Fecha pago</th>
-                                    <th class="pe-3 text-end">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for c in contributions %}
-                                <tr>
-                                    <td class="ps-3 fw-bold">{{ c.period }}</td>
-                                    <td>{{ c.concept }}</td>
-                                    <td class="fw-bold text-dark">Bs {{ "%.2f"|format(c.amount) }}</td>
-                                    <td>{{ c.payment_date.strftime('%d/%m/%Y') if c.payment_date else '—' }}</td>
-                                    <td class="pe-3 text-end">
-                                        {% if c.status == 'PAGADO' %}
-                                            <span class="badge text-bg-success">Pagado</span>
-                                        {% elif c.status == 'PENDIENTE' %}
-                                            <span class="badge text-bg-warning">Pendiente</span>
-                                        {% else %}
-                                            <span class="badge text-bg-secondary">{{ c.status }}</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                                {% else %}
-                                <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted">No hay aportes registrados a tu nombre.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-white fw-bold text-primary py-3 border-bottom">
-                    <i class="bi bi-exclamation-octagon me-2"></i>Sanciones / Observaciones
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 small">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="ps-3">Motivo</th>
-                                    <th>Monto</th>
+                                    <th class="ps-3">Fecha</th>
+                                    <th>Motivo</th>
+                                    <th>Multa</th>
                                     <th class="pe-3 text-end">Estado</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for s in sanctions %}
+                                {% set s_monto = s.fine_amount if s.fine_amount is defined and s.fine_amount is not none else (s.amount if s.amount is defined and s.amount is not none else None) %}
                                 <tr>
-                                    <td class="ps-3">
+                                    <td class="ps-3 text-muted small text-nowrap">
+                                        {{ s.sanction_date.strftime('%d/%m/%Y') if s.sanction_date is defined and s.sanction_date else '—' }}
+                                    </td>
+                                    <td>
                                         <div class="fw-semibold text-dark">
                                             {{ s.reason if s.reason is defined and s.reason else (s.description if s.description is defined else 'Sanción sindical') }}
                                         </div>
+                                        {% if s.suspension_days is defined and s.suspension_days and s.suspension_days > 0 %}
+                                            <small class="text-warning-emphasis fw-semibold">Suspensión: {{ s.suspension_days }} día(s)</small>
+                                        {% endif %}
                                     </td>
-                                    <td class="fw-bold">
-                                        {% if s.amount is defined and s.amount is not none %}
-                                            Bs {{ "%.2f"|format(s.amount) }}
+                                    <td class="fw-bold text-danger text-nowrap">
+                                        {% if s_monto is not none %}
+                                            Bs {{ "%.2f"|format(s_monto) }}
                                         {% else %}
                                             —
                                         {% endif %}
                                     </td>
                                     <td class="pe-3 text-end">
-                                        <span class="badge bg-light text-dark border">
-                                            {{ s.status if s.status is defined and s.status else 'Registrada' }}
-                                        </span>
+                                        {% if s.status in ('PAGADA', 'RESUELTA') %}
+                                            <span class="badge rounded-pill text-bg-success">{{ s.status }}</span>
+                                        {% elif s.status in ('ACTIVA', 'PENDIENTE') %}
+                                            <span class="badge rounded-pill text-bg-danger">{{ s.status }}</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill text-bg-secondary">{{ s.status or 'Registrada' }}</span>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="3" class="text-center py-4 text-muted">Sin sanciones registradas.</td>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="bi bi-shield-check fs-2 d-block mb-2 text-primary opacity-50"></i>
+                                        Sin sanciones registradas a tu nombre.
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

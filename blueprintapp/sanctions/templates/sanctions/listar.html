@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+
+{% block title %}SINDTRANS | Sanciones y Multas{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --sanc-navy: #0f172a;
+        --sanc-blue-deep: #172554;
+        --sanc-blue-dark: #1e3a8a;
+        --sanc-blue-mid: #2563eb;
+        --sanc-sky: #0284c7;
+        --sanc-celeste-bg: #bae6fd;
+        --sanc-celeste-soft: #e0f2fe;
+        --sanc-celeste-tint: #eff6ff;
+        --sanc-celeste-border: #38bdf8;
+    }
+
+    body, .main-column, main, .content-wrapper {
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.18) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--sanc-navy) !important;
+    }
+
+    .vehicles-banner-pro {
+        background: linear-gradient(135deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border: 2px solid var(--sanc-celeste-border);
+        border-radius: 18px;
+        color: #eff6ff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .banner-subtext {
+        color: #bae6fd;
+    }
+
+    .btn-banner-cta {
+        background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+        color: #bae6fd;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 11px;
+        font-weight: 800;
+        transition: all 0.2s ease;
+    }
+
+    .btn-banner-cta:hover {
+        background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+        color: #eff6ff;
+        transform: translateY(-1px);
+    }
+
+    .kpi-card-celeste {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #38bdf8;
+        border-radius: 14px;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.11);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card-celeste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(29, 78, 216, 0.18);
+    }
+
+    .kpi-accent-danger { border-left: 4px solid #dc2626; }
+    .kpi-accent-amber { border-left: 4px solid #d97706; }
+    .kpi-accent-emerald { border-left: 4px solid #059669; }
+    .kpi-accent-blue { border-left: 4px solid #2563eb; }
+
+    .table-card-celeste {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #38bdf8;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
+        overflow: hidden;
+    }
+
+    .filter-bar-celeste {
+        background: linear-gradient(90deg, #dbeafe 0%, #e0f2fe 100%);
+        border-bottom: 1.5px solid #7dd3fc;
+    }
+
+    .form-control-pro,
+    .form-select-pro {
+        background-color: #eff6ff !important;
+        border: 2px solid #38bdf8 !important;
+        border-radius: 10px !important;
+        color: #0f172a !important;
+        font-weight: 500;
+        padding: 0.5rem 0.85rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .form-control-pro::placeholder {
+        color: #475569 !important;
+        font-style: italic;
+        font-weight: 400;
+        opacity: 1;
+    }
+
+    .form-control-pro:focus,
+    .form-select-pro:focus {
+        background-color: #e0f2fe !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.2) !important;
+        outline: none;
+    }
+
+    .input-group-text-pro {
+        background-color: #bae6fd !important;
+        border: 2px solid #38bdf8 !important;
+        border-right: none !important;
+        color: #1e3a8a !important;
+        border-radius: 10px 0 0 10px !important;
+    }
+
+    .input-group .form-control-pro {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: 1px solid #60a5fa;
+        border-radius: 10px;
+        color: #eff6ff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-primary-pro:hover {
+        filter: brightness(1.07);
+        color: #ffffff;
+    }
+
+    .btn-celeste-ghost {
+        background-color: #eff6ff;
+        border: 1.5px solid #38bdf8;
+        border-radius: 10px;
+        color: #1e3a8a;
+    }
+
+    .btn-celeste-ghost:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+    }
+
+    .btn-pay-soft {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #34d399;
+    }
+
+    .btn-pay-soft:hover {
+        background-color: #a7f3d0;
+        color: #064e3b;
+    }
+
+    .table-sind thead th {
+        background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
+        color: #172554;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #38bdf8;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .table-sind tbody td {
+        padding: 0.85rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #bae6fd;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #eff6ff;
+        transition: background-color 0.14s ease;
+    }
+
+    .table-sind tbody tr:nth-child(even) td {
+        background-color: #e0f2fe;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #bae6fd;
+    }
+
+    .table-sind tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .plate-badge {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #60a5fa;
+        border-radius: 8px;
+        padding: 0.25rem 0.62rem;
+        font-weight: 800;
+        display: inline-block;
+    }
+
+    .live-counter-pill {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1px solid #7dd3fc;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.22rem 0.7rem;
+        border-radius: 999px;
+    }
+</style>
+
+<div class="vehicles-banner-pro p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none banner-subtext">Panel</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Sanciones</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">Control Disciplinario y Sanciones</h1>
+        <p class="mb-0 small banner-subtext">
+            Registro de infracciones, multas en bolivianos, días de suspensión y cobros.
+        </p>
+    </div>
+    <a href="{{ url_for('bp_sanctions.crear') }}" class="btn btn-banner-cta px-4 py-2 shadow-sm">
+        <i class="bi bi-exclamation-octagon-fill me-1"></i>Registrar Sanción
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-danger p-3">
+            <div class="text-secondary small fw-semibold">Sanciones Activas / Pend.</div>
+            <div class="fs-3 fw-bold text-danger">{{ counts.pendientes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-amber p-3">
+            <div class="text-secondary small fw-semibold">Multas por Cobrar</div>
+            <div class="fs-4 fw-bold text-warning">Bs {{ "%.2f"|format(counts.monto_pendiente) }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-emerald p-3">
+            <div class="text-secondary small fw-semibold">Multas Cobradas</div>
+            <div class="fs-4 fw-bold text-success">Bs {{ "%.2f"|format(counts.monto_cobrado) }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-blue p-3">
+            <div class="text-secondary small fw-semibold">Total Sanciones</div>
+            <div class="fs-3 fw-bold text-primary">{{ counts.total }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="table-card-celeste">
+    <div class="p-3 filter-bar-celeste">
+        <form method="GET" action="{{ url_for('bp_sanctions.listar') }}" id="sanctionsFilterForm" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text input-group-text-pro">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="sanctionsSearchInput"
+                        name="q"
+                        class="form-control form-control-pro"
+                        placeholder="Buscar por afiliado, N° interno, CI, placa o motivo..."
+                        value="{{ q }}"
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <select id="sanctionsStatusSelect" name="estado" class="form-select form-select-sm form-select-pro">
+                    <option value="">Todos los estados</option>
+                    <option value="ACTIVA" {% if estado == 'ACTIVA' %}selected{% endif %}>Activa</option>
+                    <option value="PENDIENTE" {% if estado == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
+                    <option value="PAGADA" {% if estado == 'PAGADA' %}selected{% endif %}>Pagada</option>
+                    <option value="RESUELTA" {% if estado == 'RESUELTA' %}selected{% endif %}>Resuelta</option>
+                    <option value="ANULADA" {% if estado == 'ANULADA' %}selected{% endif %}>Anulada</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-pro btn-sm w-100 fw-semibold">Filtrar</button>
+                {% if q or estado %}
+                <a href="{{ url_for('bp_sanctions.listar') }}" class="btn btn-celeste-ghost btn-sm" title="Limpiar">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top border-info-subtle">
+            <span class="small text-secondary">
+                <i class="bi bi-shield-exclamation text-primary me-1"></i>
+                Filtra al instante en la tabla actual o presiona <strong>Filtrar</strong> para consultar todo el historial.
+            </span>
+            <span id="visibleSanctionsCounter" class="live-counter-pill">
+                {{ sanctions|length }} sanción(es)
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0" id="sanctionsTable">
+            <thead>
+                <tr>
+                    <th>Afiliado</th>
+                    <th>Motivo</th>
+                    <th>Fecha</th>
+                    <th>Multa</th>
+                    <th>Suspensión</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sanctions %}
+                {% set s_search = ((s.affiliate.internal_number if s.affiliate else '') ~ ' ' ~ (s.affiliate.name if s.affiliate else '') ~ ' ' ~ (s.affiliate.document_id if s.affiliate and s.affiliate.document_id else '') ~ ' ' ~ (s.vehicle.plate if s.vehicle else '') ~ ' ' ~ (s.reason or '')) | lower %}
+                <tr class="sanction-row" data-status="{{ s.status }}" data-search="{{ s_search }}">
+                    <td>
+                        <span class="plate-badge me-1">{{ s.affiliate.internal_number if s.affiliate else s.affiliate_id }}</span>
+                        <span class="fw-bold">{{ s.affiliate.name if s.affiliate else 'Afiliado' }}</span>
+                        {% if s.vehicle %}
+                        <div class="small text-secondary mt-1">Unidad: <strong>{{ s.vehicle.plate }}</strong></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark">{{ s.reason }}</div>
+                    </td>
+                    <td>{{ s.sanction_date.strftime('%d/%m/%Y') if s.sanction_date else '—' }}</td>
+                    <td class="fw-bold text-danger">Bs {{ "%.2f"|format(s.fine_amount or 0) }}</td>
+                    <td>
+                        {% if s.suspension_days and s.suspension_days > 0 %}
+                            <span class="badge bg-warning-subtle text-dark border border-warning">{{ s.suspension_days }} días</span>
+                        {% else %}
+                            <span class="text-secondary small">0 días</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.status in ('PAGADA', 'RESUELTA') %}
+                            <span class="badge rounded-pill text-bg-success">{{ s.status }}</span>
+                        {% elif s.status in ('ACTIVA', 'PENDIENTE') %}
+                            <span class="badge rounded-pill text-bg-danger">{{ s.status }}</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-secondary">{{ s.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            {% if s.status in ('ACTIVA', 'PENDIENTE') %}
+                            <form
+                                method="POST"
+                                action="{{ url_for('bp_sanctions.marcar_pagado', sanction_id=s.id) }}"
+                                class="d-inline confirm-pay-form"
+                                data-monto="{{ '%.2f'|format(s.fine_amount or 0) }}"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-pay-soft"
+                                    title="Marcar multa como pagada"
+                                >
+                                    <i class="bi bi-cash-coin"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+
+                            <a
+                                href="{{ url_for('bp_sanctions.editar', sanction_id=s.id) }}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="Editar sanción"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            {% if s.status != 'ANULADA' %}
+                            <form
+                                method="POST"
+                                action="{{ url_for('bp_sanctions.anular', sanction_id=s.id) }}"
+                                class="d-inline confirm-annul-form"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    title="Anular sanción"
+                                >
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-secondary">
+                        <i class="bi bi-shield-check fs-2 d-block mb-2 text-primary"></i>
+                        No hay sanciones registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="sanctionEmptyFilterRow" class="d-none">
+                    <td colspan="7" class="text-center py-4 text-secondary">
+                        Ninguna sanción coincide con el filtro escrito.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('sanctionsSearchInput');
+    const statusSelect = document.getElementById('sanctionsStatusSelect');
+    const rows = document.querySelectorAll('#sanctionsTable tbody tr.sanction-row');
+    const counterBadge = document.getElementById('visibleSanctionsCounter');
+    const emptyRow = document.getElementById('sanctionEmptyFilterRow');
+
+    function filterSanctionsLive() {
+        if (!rows.length) return;
+        const qVal = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const stVal = statusSelect ? statusSelect.value : '';
+        let visible = 0;
+
+        rows.forEach(row => {
+            const hay = row.dataset.search || '';
+            const st = row.dataset.status || '';
+            const matchQ = !qVal || hay.includes(qVal);
+            const matchSt = !stVal || st === stVal;
+            const show = matchQ && matchSt;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (counterBadge) {
+            counterBadge.textContent = `${visible} sanción(es)`;
+        }
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visible > 0);
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterSanctionsLive);
+    if (statusSelect) statusSelect.addEventListener('change', filterSanctionsLive);
+
+    document.querySelectorAll('.confirm-pay-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            const monto = form.dataset.monto || '0.00';
+            if (!confirm(`¿Confirmar pago de multa por Bs ${monto}?`)) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    document.querySelectorAll('.confirm-annul-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            if (!confirm('¿Anular esta sanción?')) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

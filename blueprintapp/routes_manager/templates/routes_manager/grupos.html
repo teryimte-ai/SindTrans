@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+
+{% block title %}SINDTRANS | Grupos (A–Z){% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --grp-navy: #0f172a;
+        --grp-blue-deep: #172554;
+        --grp-blue-dark: #1e3a8a;
+        --grp-blue-mid: #2563eb;
+        --grp-sky: #0284c7;
+        --grp-celeste-bg: #bae6fd;
+        --grp-celeste-soft: #e0f2fe;
+        --grp-celeste-tint: #eff6ff;
+        --grp-celeste-border: #38bdf8;
+    }
+
+    body, .main-column, main, .content-wrapper {
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+            radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.18) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--grp-navy) !important;
+    }
+
+    /* Banner Superior */
+    .module-header-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #172554 45%, #1d4ed8 80%, #0284c7 100%);
+        border: 2px solid var(--grp-celeste-border);
+        border-radius: 18px;
+        color: #eff6ff;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .banner-subtext {
+        color: #bae6fd;
+    }
+
+    .btn-banner-dispatch {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        color: #0f172a;
+        border: 1.5px solid #bae6fd;
+        border-radius: 11px;
+        font-weight: 800;
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-banner-dispatch:hover {
+        filter: brightness(1.06);
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    .btn-banner-routes {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 11px;
+        font-weight: 700;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-banner-routes:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
+    /* Tarjetas KPI */
+    .kpi-card-celeste {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #38bdf8;
+        border-radius: 14px;
+        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.11);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .kpi-card-celeste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(29, 78, 216, 0.18);
+    }
+
+    .kpi-accent-blue { border-left: 4px solid #2563eb; }
+    .kpi-accent-emerald { border-left: 4px solid #10b981; }
+    .kpi-accent-sky { border-left: 4px solid #0284c7; }
+    .kpi-accent-amber { border-left: 4px solid #f59e0b; }
+
+    /* Contenedor de Filtros y Tabla */
+    .table-card-sind {
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #38bdf8;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
+        overflow: hidden;
+    }
+
+    .filter-bar-celeste {
+        background: linear-gradient(90deg, #dbeafe 0%, #e0f2fe 100%);
+        border-bottom: 1.5px solid #7dd3fc;
+    }
+
+    .form-control-pro,
+    .form-select-pro {
+        background-color: #eff6ff !important;
+        border: 2px solid #38bdf8 !important;
+        border-radius: 10px !important;
+        color: #0f172a !important;
+        font-size: 0.88rem;
+        padding: 0.5rem 0.85rem;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .form-control-pro::placeholder {
+        color: #475569 !important;
+        font-style: italic;
+        opacity: 1;
+    }
+
+    .form-control-pro:focus,
+    .form-select-pro:focus {
+        background-color: #e0f2fe !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+        outline: none;
+    }
+
+    .input-group-text-pro {
+        background-color: #bae6fd !important;
+        border: 2px solid #38bdf8 !important;
+        border-right: none !important;
+        color: #1e3a8a !important;
+        border-radius: 10px 0 0 10px !important;
+    }
+
+    .input-group .form-control-pro {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .btn-celeste-ghost {
+        background-color: #eff6ff;
+        border: 1.5px solid #38bdf8;
+        border-radius: 10px;
+        color: #1e3a8a;
+    }
+
+    .btn-celeste-ghost:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+    }
+
+    /* Tabla */
+    .table-sind thead th {
+        background: linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%);
+        color: #172554;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 1.5px solid #38bdf8;
+        padding: 0.9rem 1rem;
+        white-space: nowrap;
+    }
+
+    .col-grupo-width {
+        width: 190px;
+    }
+
+    .col-accion-width {
+        width: 195px;
+    }
+
+    .table-sind tbody td {
+        padding: 0.9rem 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #bae6fd;
+        font-size: 0.88rem;
+        color: #0f172a;
+        background-color: #eff6ff;
+        transition: background-color 0.14s ease;
+    }
+
+    .table-sind tbody tr:nth-child(even) td {
+        background-color: #e0f2fe;
+    }
+
+    .table-sind tbody tr:hover td {
+        background-color: #bae6fd;
+    }
+
+    .table-sind tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Badges de Grupo y Choferes */
+    .group-badge-pill {
+        background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+        color: #eff6ff;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(29, 78, 216, 0.2);
+        letter-spacing: 0.03em;
+    }
+
+    .count-pill-active {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #34d399;
+        font-weight: 700;
+    }
+
+    .count-pill-empty {
+        background-color: #e2e8f0;
+        color: #475569;
+        border: 1px solid #94a3b8;
+        font-weight: 600;
+    }
+
+    .member-chip {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        background-color: #dbeafe;
+        color: #0f172a;
+        border: 1px solid #60a5fa;
+        border-radius: 9px;
+        padding: 0.28rem 0.62rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin: 0 0.35rem 0.35rem 0;
+    }
+
+    .member-plate-tag {
+        background-color: #172554;
+        color: #bae6fd;
+        border-radius: 6px;
+        padding: 0.08rem 0.42rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    .btn-primary-pro {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border: 1px solid #60a5fa;
+        border-radius: 10px;
+        color: #eff6ff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+        transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary-pro:hover {
+        filter: brightness(1.07);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .live-counter-pill {
+        background-color: #eff6ff;
+        color: #1e3a8a;
+        border: 1px solid #7dd3fc;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+    }
+</style>
+
+<!-- Cálculo rápido de métricas del listado -->
+{% set ns = namespace(con_choferes=0, sin_choferes=0, total_miembros=0) %}
+{% for g in groups_list %}
+    {% set activos = g.members | selectattr('is_active') | list %}
+    {% if activos|length > 0 %}
+        {% set ns.con_choferes = ns.con_choferes + 1 %}
+        {% set ns.total_miembros = ns.total_miembros + (activos|length) %}
+    {% else %}
+        {% set ns.sin_choferes = ns.sin_choferes + 1 %}
+    {% endif %}
+{% endfor %}
+
+<!-- Banner Superior -->
+<div class="module-header-banner p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <nav aria-label="breadcrumb" class="mb-1">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none banner-subtext">Panel</a>
+                </li>
+                <li class="breadcrumb-item active text-info fw-semibold" aria-current="page">Grupos</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-1 text-white">Grupos Operativos </h1>
+        <p class="mb-0 small banner-subtext">
+            Grupos creados de la A a la Z sin ruta fija. Asigna aquí los choferes (con su vehículo) a cada grupo.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('bp_dispatches.listar') }}" class="btn btn-banner-dispatch px-3 py-2 shadow-sm">
+            <i class="bi bi-calendar2-week me-1"></i>Asignar Rutas (Lun–Sáb)
+        </a>
+        <a href="{{ url_for('bp_routes.listar') }}" class="btn btn-banner-routes px-3 py-2 shadow-sm">
+            <i class="bi bi-signpost-split me-1"></i>Ver Rutas
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas KPI -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-blue p-3">
+            <div class="small fw-semibold text-secondary mb-1">Total Grupos (A–Z)</div>
+            <div class="fs-3 fw-bold text-primary">{{ groups_list|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-emerald p-3">
+            <div class="small fw-semibold text-secondary mb-1">Grupos con Choferes</div>
+            <div class="fs-3 fw-bold text-success">{{ ns.con_choferes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-sky p-3">
+            <div class="small fw-semibold text-secondary mb-1">Choferes Asignados</div>
+            <div class="fs-3 fw-bold text-info">{{ ns.total_miembros }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card-celeste kpi-accent-amber p-3">
+            <div class="small fw-semibold text-secondary mb-1">Grupos Disponibles</div>
+            <div class="fs-3 fw-bold text-warning">{{ ns.sin_choferes }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenedor de Filtros y Tabla -->
+<div class="table-card-sind overflow-hidden">
+    <div class="filter-bar-celeste p-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text input-group-text-pro">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        id="groupSearchInput"
+                        class="form-control form-control-pro"
+                        placeholder="Buscar por grupo (ej. Grupo A), nombre de chofer, placa o N° interno..."
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+            <div class="col-sm-8 col-md-4">
+                <select id="groupStatusSelect" class="form-select form-select-sm form-select-pro">
+                    <option value="">Todos los grupos</option>
+                    <option value="con_choferes">Con choferes asignados</option>
+                    <option value="sin_choferes">Sin choferes (vacíos)</option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-md-2 d-flex justify-content-end gap-2">
+                <button type="button" id="resetGroupFiltersBtn" class="btn btn-celeste-ghost btn-sm w-100 fw-semibold">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar
+                </button>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top border-info-subtle">
+            <span class="small text-secondary">
+                <i class="bi bi-lightning-charge-fill text-primary me-1"></i>
+                Filtro instantáneo sobre grupos, choferes y placas.
+            </span>
+            <span id="visibleGroupsCounter" class="live-counter-pill">
+                Mostrando {{ groups_list|length }} grupo(s)
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sind mb-0 align-middle" id="groupsTable">
+            <thead>
+                <tr>
+                    <th class="col-grupo-width">Grupo</th>
+                    <th>Choferes y Vehículos Asignados</th>
+                    <th class="text-end col-accion-width">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in groups_list %}
+                {% set members_activos = g.members | selectattr('is_active') | list %}
+                {% set ns_search = namespace(blob=g.name ~ ' ') %}
+                {% for m in members_activos %}
+                    {% set v = m.vehicle %}
+                    {% set c_nom = (v.driver.name if v and v.driver else (v.owner.name if v and v.owner else '')) %}
+                    {% set ns_search.blob = ns_search.blob ~ c_nom ~ ' ' ~ (v.plate if v else '') ~ ' ' ~ (v.internal_number if v and v.internal_number else '') ~ ' ' %}
+                {% endfor %}
+                <tr
+                    class="group-row"
+                    data-has-members="{{ 'con_choferes' if members_activos|length > 0 else 'sin_choferes' }}"
+                    data-search="{{ ns_search.blob | lower }}"
+                >
+                    <td>
+                        <span class="badge group-badge-pill fs-6 px-3 py-2 fw-bold">
+                            {{ g.name }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="mb-2">
+                            {% if members_activos|length > 0 %}
+                                <span class="badge rounded-pill count-pill-active px-3 py-1">
+                                    <i class="bi bi-people-fill me-1"></i>
+                                    {{ members_activos|length }} {{ 'chofer asignado' if members_activos|length == 1 else 'choferes asignados' }}
+                                </span>
+                            {% else %}
+                                <span class="badge rounded-pill count-pill-empty px-3 py-1">
+                                    0 choferes asignados
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            {% for m in members_activos %}
+                                {% set v = m.vehicle %}
+                                {% set chofer_nombre = (v.driver.name if v and v.driver else (v.owner.name if v and v.owner else 'Sin chofer')) %}
+                                <span class="member-chip">
+                                    <i class="bi bi-person-badge-fill text-primary"></i>
+                                    <span>{{ chofer_nombre }}</span>
+                                    {% if v %}
+                                        <span class="member-plate-tag">{{ v.plate }}</span>
+                                        {% if v.internal_number %}
+                                            <small class="text-primary fw-bold">(Int. {{ v.internal_number }})</small>
+                                        {% endif %}
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="small text-secondary fst-italic">
+                                    Aún no hay choferes asignados a este grupo.
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('bp_routes.grupo_miembros', group_id=g.id) }}" class="btn btn-sm btn-primary-pro fw-semibold px-3 py-2">
+                            <i class="bi bi-person-plus-fill me-1"></i>Asignar Choferes
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center py-4 text-secondary">
+                        No se pudieron cargar los grupos de la A a la Z.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="liveGroupEmptyRow" class="d-none">
+                    <td colspan="3" class="text-center py-4 text-secondary">
+                        <i class="bi bi-search fs-4 d-block mb-1 text-primary"></i>
+                        Ningún grupo o chofer coincide con el filtro ingresado.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('groupSearchInput');
+    const statusSelect = document.getElementById('groupStatusSelect');
+    const resetBtn = document.getElementById('resetGroupFiltersBtn');
+    const rows = document.querySelectorAll('#groupsTable tbody tr.group-row');
+    const counterBadge = document.getElementById('visibleGroupsCounter');
+    const emptyRow = document.getElementById('liveGroupEmptyRow');
+
+    function filterGroups() {
+        if (!rows.length) return;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const statusVal = statusSelect ? statusSelect.value : '';
+
+        let visible = 0;
+        rows.forEach(row => {
+            const hay = row.dataset.search || '';
+            const rowState = row.dataset.hasMembers || '';
+            const matchesText = !query || hay.includes(query);
+            const matchesStatus = !statusVal || rowState === statusVal;
+            const show = matchesText && matchesStatus;
+
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (counterBadge) {
+            counterBadge.textContent = `Mostrando ${visible} grupo(s)`;
+        }
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visible > 0);
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterGroups);
+    if (statusSelect) statusSelect.addEventListener('change', filterGroups);
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (searchInput) searchInput.value = '';
+            if (statusSelect) statusSelect.value = '';
+            filterGroups();
+            if (searchInput) searchInput.focus();
+        });
+    }
+});
+</script>
+{% endblock %}

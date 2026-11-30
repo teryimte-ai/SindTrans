@@ -5,59 +5,116 @@
 {% block content %}
 <style>
     :root {
-        --bg-canvas: #0b1120;
-        --bg-card: #131c31;
-        --bg-elevated: #1b2640;
-        --bg-input: #090e1a;
-        --border-subtle: #24324d;
-        --border-input: #334155;
-        --text-main: #f1f5f9;
-        --text-muted: #94a3b8;
-        --text-placeholder: #64748b;
+        --edit-navy: #0f172a;
+        --edit-blue-deep: #172554;
+        --edit-blue-dark: #1e3a8a;
+        --edit-blue-mid: #2563eb;
+        --edit-emerald-dark: #064e3b;
+        --edit-emerald-mid: #059669;
+        --edit-emerald-bright: #10b981;
+        --edit-celeste-bg: #bae6fd;
+        --edit-celeste-soft: #e0f2fe;
+        --edit-celeste-tint: #eff6ff;
+        --edit-celeste-border: #38bdf8;
     }
 
     body, main, .content-wrapper {
-        background-color: var(--bg-canvas) !important;
-        color: var(--text-main);
+        background-color: #dbeafe !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.14) 0%, transparent 38%),
+            radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.16) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--edit-navy) !important;
+    }
+
+    .edit-breadcrumb-link {
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .edit-breadcrumb-active {
+        color: #0f172a;
     }
 
     .form-card-shell {
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: 16px;
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #10b981;
+        border-radius: 18px;
         overflow: hidden;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 14px 32px rgba(6, 78, 59, 0.18);
     }
 
-    /* Encabezado con acento esmeralda-azul para distinguir modo Edición */
+    /* Encabezado esmeralda-azul para distinguir modo Edición */
     .form-card-header {
-        background: linear-gradient(90deg, #064e3b 0%, #1d4ed8 100%);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        color: #ffffff;
+        background: linear-gradient(90deg, #064e3b 0%, #047857 42%, #1d4ed8 100%);
+        border-bottom: 2px solid #34d399;
+        color: #ecfdf5;
         padding: 1.2rem 1.5rem;
     }
 
-    /* Estudio fotográfico en tema oscuro */
+    .header-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(209, 250, 229, 0.18);
+        border: 1px solid rgba(110, 231, 183, 0.5);
+        color: #ecfdf5;
+    }
+
+    .header-badge-code {
+        background: rgba(209, 250, 229, 0.2);
+        color: #ecfdf5;
+        border: 1px solid rgba(110, 231, 183, 0.55);
+    }
+
+    .header-subtext {
+        color: #d1fae5;
+    }
+
+    /* Zona de campos editables más notoria */
+    .fields-zone-box {
+        background-color: rgba(224, 242, 254, 0.72);
+        border: 1.5px solid #7dd3fc;
+        border-radius: 14px;
+        padding: 1.2rem;
+    }
+
+    .fields-zone-banner {
+        background-color: #d1fae5;
+        border: 1.5px solid #34d399;
+        color: #064e3b;
+        border-radius: 10px;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* Estudio fotográfico */
     .photo-studio-box {
-        background-color: var(--bg-elevated);
-        border: 2px dashed #10b981;
+        background: linear-gradient(180deg, #e0f2fe 0%, #d1fae5 100%);
+        border: 2px dashed #059669;
         border-radius: 14px;
         padding: 1.35rem;
         text-align: center;
+    }
+
+    .photo-studio-title {
+        color: #047857;
+        letter-spacing: 0.04em;
     }
 
     .photo-preview-frame {
         width: 176px;
         height: 176px;
         border-radius: 16px;
-        background: var(--bg-input);
-        border: 2.5px solid #10b981;
+        background: #eff6ff;
+        border: 3px solid #059669;
         margin: 0 auto 1rem auto;
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.18);
     }
 
     .photo-preview-frame img,
@@ -67,52 +124,98 @@
         object-fit: cover;
     }
 
-    /* Etiquetas y campos de formulario con alta legibilidad */
+    .photo-placeholder-icon {
+        color: #059669;
+        opacity: 0.8;
+    }
+
+    .photo-helper-text {
+        font-size: 0.75rem;
+        color: #334155;
+    }
+
+    /* Etiquetas y campos editables bien demarcados */
     .form-label-pro {
-        color: #cbd5e1;
-        font-size: 0.8rem;
-        font-weight: 600;
+        color: #064e3b;
+        font-size: 0.82rem;
+        font-weight: 700;
         margin-bottom: 0.38rem;
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+    }
+
+    .editable-tag {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #047857;
+        background-color: #d1fae5;
+        border: 1px solid #6ee7b7;
+        padding: 0.08rem 0.45rem;
+        border-radius: 999px;
+    }
+
+    .editable-tag.modified {
+        background-color: #fef3c7;
+        color: #92400e;
+        border-color: #f59e0b;
     }
 
     .form-control-pro,
     .form-select-pro {
-        background-color: var(--bg-input) !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #eff6ff !important;
+        border: 2px solid #38bdf8 !important;
         border-radius: 10px !important;
-        color: var(--text-main) !important;
-        padding: 0.6rem 0.85rem;
-        font-size: 0.9rem;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        color: #0f172a !important;
+        font-weight: 500;
+        padding: 0.62rem 0.88rem;
+        font-size: 0.92rem;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
-    input[type="date"].form-control-pro::-webkit-calendar-picker-indicator {
-        filter: invert(1) opacity(0.75);
-        cursor: pointer;
+    .form-control-pro:hover,
+    .form-select-pro:hover {
+        background-color: #e0f2fe !important;
+        border-color: #059669 !important;
     }
 
     .form-control-pro::placeholder,
     textarea.form-control-pro::placeholder {
-        color: var(--text-placeholder) !important;
+        color: #475569 !important;
         font-style: italic;
+        font-weight: 400;
         opacity: 1;
     }
 
     .form-control-pro:focus,
     .form-select-pro:focus {
-        background-color: #0f172a !important;
-        border-color: #10b981 !important;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+        background-color: #e0f2fe !important;
+        border-color: #059669 !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24) !important;
         outline: none;
     }
 
+    .form-control-pro.is-modified,
+    .form-select-pro.is-modified {
+        border-color: #d97706 !important;
+        background-color: #fefce8 !important;
+    }
+
     .input-group-text-pro {
-        background-color: var(--bg-elevated) !important;
-        border: 1.5px solid var(--border-input) !important;
+        background-color: #bae6fd !important;
+        border: 2px solid #38bdf8 !important;
         border-right: none !important;
-        color: #34d399 !important;
+        color: #064e3b !important;
+        font-weight: 700;
         border-radius: 10px 0 0 10px !important;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .input-group:focus-within .input-group-text-pro {
+        border-color: #059669 !important;
+        background-color: #a7f3d0 !important;
     }
 
     .input-group .form-control-pro {
@@ -121,57 +224,76 @@
 
     .btn-primary-pro {
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid #60a5fa;
         border-radius: 10px;
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        color: #eff6ff;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
     }
 
     .btn-primary-pro:hover {
-        background: linear-gradient(135deg, #3b82f6, #2563eb);
-        color: #ffffff;
+        filter: brightness(1.07);
+        color: #eff6ff;
     }
 
     .btn-emerald-pro {
-        background: linear-gradient(135deg, #059669, #047857);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(135deg, #10b981, #047857);
+        border: 1.5px solid #6ee7b7;
         border-radius: 10px;
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+        color: #ecfdf5;
+        box-shadow: 0 8px 18px rgba(5, 150, 105, 0.32);
+        transition: transform 0.15s ease, filter 0.15s ease;
     }
 
     .btn-emerald-pro:hover {
-        background: linear-gradient(135deg, #10b981, #059669);
+        filter: brightness(1.07);
         color: #ffffff;
+        transform: translateY(-1px);
     }
 
-    .btn-dark-ghost {
-        background-color: var(--bg-elevated);
-        border: 1px solid var(--border-input);
+    .btn-celeste-ghost {
+        background-color: #eff6ff;
+        border: 1.5px solid #38bdf8;
         border-radius: 10px;
-        color: #e2e8f0;
+        color: #1e3a8a;
     }
 
-    .btn-dark-ghost:hover {
-        background-color: #243354;
-        color: #ffffff;
+    .btn-celeste-ghost:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+    }
+
+    .btn-clear-photo {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+        border-radius: 10px;
+    }
+
+    .btn-clear-photo:hover {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .status-switch-box {
+        background-color: #eff6ff;
+        border: 2px solid #38bdf8;
     }
 
     .form-switch .form-check-input {
         width: 2.6em;
         height: 1.35em;
-        background-color: #1e293b;
-        border-color: #475569;
+        background-color: #93c5fd;
+        border-color: #2563eb;
         cursor: pointer;
     }
 
     .form-switch .form-check-input:checked {
-        background-color: #10b981;
-        border-color: #10b981;
+        background-color: #059669;
+        border-color: #059669;
     }
 
-    .border-dark-subtle {
-        border-color: var(--border-subtle) !important;
+    .form-footer-bar {
+        border-top: 1.5px solid #7dd3fc !important;
     }
 </style>
 
@@ -180,17 +302,17 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0 small">
             <li class="breadcrumb-item">
-                <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none" style="color: var(--text-muted);">Panel</a>
+                <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none edit-breadcrumb-link">Panel</a>
             </li>
             <li class="breadcrumb-item">
-                <a href="{{ url_for('bp_affiliates.listar') }}" class="text-decoration-none" style="color: var(--text-muted);">Afiliados</a>
+                <a href="{{ url_for('bp_affiliates.listar') }}" class="text-decoration-none edit-breadcrumb-link">Afiliados</a>
             </li>
-            <li class="breadcrumb-item active fw-semibold" style="color: var(--text-main);" aria-current="page">
+            <li class="breadcrumb-item active fw-semibold edit-breadcrumb-active" aria-current="page">
                 Editar · {{ affiliate.internal_number }}
             </li>
         </ol>
     </nav>
-    <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-dark-ghost btn-sm px-3">
+    <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-celeste-ghost btn-sm px-3 fw-semibold">
         <i class="bi bi-arrow-left me-1"></i>Volver al listado
     </a>
 </div>
@@ -198,20 +320,20 @@
 <div class="form-card-shell">
     <div class="form-card-header d-flex align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(255,255,255,0.14);">
-                <i class="bi bi-pencil-square fs-4 text-white"></i>
+            <div class="rounded-3 d-flex align-items-center justify-content-center header-icon-box">
+                <i class="bi bi-pencil-square fs-4"></i>
             </div>
             <div>
-                <h2 class="h5 fw-bold mb-0">Actualizar Ficha del Afiliado</h2>
-                <small style="color: rgba(255,255,255,0.85);">Editando perfil de <strong>{{ affiliate.name }}</strong></small>
+                <h2 class="h5 fw-bold mb-0 text-white">Actualizar Ficha del Afiliado</h2>
+                <small class="header-subtext">Editando perfil de <strong>{{ affiliate.name }}</strong></small>
             </div>
         </div>
-        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.25);">
+        <span class="badge rounded-pill px-3 py-2 fw-bold header-badge-code">
             {{ affiliate.internal_number }}
         </span>
     </div>
 
-    <form method="POST" action="{{ url_for('bp_affiliates.editar', affiliate_id=affiliate.id) }}" enctype="multipart/form-data" autocomplete="off" class="p-4">
+    <form method="POST" action="{{ url_for('bp_affiliates.editar', affiliate_id=affiliate.id) }}" id="affiliateEditForm" enctype="multipart/form-data" autocomplete="off" class="p-4">
         <input type="hidden" name="photo_data" id="photo_data">
         <input type="hidden" name="remove_photo" id="remove_photo" value="">
         <canvas id="cameraCanvas" class="d-none"></canvas>
@@ -220,13 +342,13 @@
             <!-- Columna Izquierda: Fotografía -->
             <div class="col-lg-4">
                 <div class="photo-studio-box h-100 d-flex flex-column justify-content-center">
-                    <div class="fw-bold small text-uppercase mb-2" style="color: #34d399; letter-spacing: 0.04em;">
+                    <div class="fw-bold small text-uppercase mb-2 photo-studio-title">
                         <i class="bi bi-camera-fill me-1"></i>Fotografía del Afiliado
                     </div>
 
                     <div class="photo-preview-frame" id="previewFrame">
-                        <div id="placeholderIcon" class="text-center px-2 {% if affiliate.photo_filename %}d-none{% endif %}" style="color: var(--text-muted);">
-                            <i class="bi bi-person-bounding-box fs-1 d-block mb-1" style="color: #34d399; opacity: 0.75;"></i>
+                        <div id="placeholderIcon" class="text-center px-2 text-secondary {% if affiliate.photo_filename %}d-none{% endif %}">
+                            <i class="bi bi-person-bounding-box fs-1 d-block mb-1 photo-placeholder-icon"></i>
                             <span style="font-size: 0.75rem;">Sin fotografía</span>
                         </div>
                         <img
@@ -239,8 +361,8 @@
                     </div>
 
                     <div class="d-grid gap-2">
-                        <label for="photo_file" class="btn btn-dark-ghost btn-sm fw-semibold mb-0 py-2">
-                            <i class="bi bi-upload me-1 text-info"></i>Cambiar foto desde equipo
+                        <label for="photo_file" class="btn btn-celeste-ghost btn-sm fw-semibold mb-0 py-2">
+                            <i class="bi bi-upload me-1 text-primary"></i>Cambiar foto desde equipo
                         </label>
                         <input
                             type="file"
@@ -258,216 +380,239 @@
                             <i class="bi bi-camera me-1"></i>Capturar ahora
                         </button>
 
-                        <button type="button" id="btnClearPhoto" class="btn btn-sm fw-semibold py-2 {% if not affiliate.photo_filename %}d-none{% endif %}" style="background: rgba(244,63,94,0.15); color: #fb7185; border: 1px solid rgba(244,63,94,0.35);">
+                        <button type="button" id="btnClearPhoto" class="btn btn-clear-photo btn-sm fw-semibold py-2 {% if not affiliate.photo_filename %}d-none{% endif %}">
                             <i class="bi bi-trash me-1"></i>Eliminar fotografía
                         </button>
                     </div>
 
-                    <small class="mt-3" style="font-size: 0.74rem; color: var(--text-muted);">
+                    <small class="mt-3 photo-helper-text">
                         Formatos: JPG, PNG o WEBP. Puedes reemplazar o eliminar la foto actual.
                     </small>
                 </div>
             </div>
 
-            <!-- Columna Derecha: Datos -->
+            <!-- Columna Derecha: Campos Editables -->
             <div class="col-lg-8">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label for="internal_number" class="form-label-pro">
-                            Número interno <span class="text-danger">*</span>
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-hash"></i></span>
-                            <input
-                                type="text"
-                                class="form-control form-control-pro text-uppercase"
-                                id="internal_number"
-                                name="internal_number"
-                                placeholder="Ej. INT-001"
-                                value="{{ affiliate.internal_number }}"
-                                required
-                            >
-                        </div>
+                <div class="fields-zone-box">
+                    <div class="fields-zone-banner mb-3 d-flex align-items-center justify-content-between gap-2">
+                        <span>
+                            <i class="bi bi-pencil-fill me-1"></i>
+                            Haz clic en cualquiera de los campos con borde celeste para editar su valor.
+                        </span>
+                        <span id="modifiedFieldsCount" class="badge bg-success-subtle text-success border border-success-subtle">
+                            0 cambios
+                        </span>
                     </div>
 
-                    <div class="col-md-4">
-                        <label for="document_id" class="form-label-pro">
-                            Cédula de Identidad <span class="text-danger">*</span>
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-card-heading"></i></span>
-                            <input
-                                type="text"
-                                class="form-control form-control-pro text-uppercase"
-                                id="document_id"
-                                name="document_id"
-                                placeholder="Ej. 7845123 LP"
-                                value="{{ affiliate.document_id }}"
-                                required
-                            >
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="affiliate_type" class="form-label-pro">
-                            Clasificación <span class="text-danger">*</span>
-                        </label>
-                        <select class="form-select form-select-pro" id="affiliate_type" name="affiliate_type" required>
-                            <option value="PROPIETARIO" {% if affiliate.affiliate_type == 'PROPIETARIO' %}selected{% endif %}>Propietario</option>
-                            <option value="CHOFER" {% if affiliate.affiliate_type == 'CHOFER' %}selected{% endif %}>Chofer</option>
-                            <option value="AMBOS" {% if affiliate.affiliate_type == 'AMBOS' %}selected{% endif %}>Ambos</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-7">
-                        <label for="name" class="form-label-pro">
-                            Nombre completo <span class="text-danger">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            class="form-control form-control-pro"
-                            id="name"
-                            name="name"
-                            placeholder="Ej. Juan Carlos Mamani Quispe"
-                            value="{{ affiliate.name }}"
-                            required
-                        >
-                    </div>
-
-                    <div class="col-md-5">
-                        <label for="phone" class="form-label-pro">
-                            Teléfono / Celular
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-telephone"></i></span>
-                            <input
-                                type="text"
-                                class="form-control form-control-pro"
-                                id="phone"
-                                name="phone"
-                                placeholder="Ej. 71234567"
-                                value="{{ affiliate.phone or '' }}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <label for="address" class="form-label-pro">
-                            Dirección domiciliaria
-                        </label>
-                        <input
-                            type="text"
-                            class="form-control form-control-pro"
-                            id="address"
-                            name="address"
-                            placeholder="Ej. Zona Villa Adela, Calle 4 #210"
-                            value="{{ affiliate.address or '' }}"
-                        >
-                    </div>
-
-                    <div class="col-12">
-                        <label for="observation" class="form-label-pro">
-                            Observaciones
-                        </label>
-                        <textarea
-                            class="form-control form-control-pro"
-                            id="observation"
-                            name="observation"
-                            rows="2"
-                            placeholder="Escriba aquí notas o actualizaciones sobre el afiliado..."
-                        >{{ affiliate.observation or '' }}</textarea>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="registration_date" class="form-label-pro">
-                            Fecha de registro <span class="text-danger">*</span>
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-calendar-check"></i></span>
-                            <input
-                                type="date"
-                                class="form-control form-control-pro"
-                                id="registration_date"
-                                name="registration_date"
-                                value="{{ affiliate.registration_date.strftime('%Y-%m-%d') if affiliate.registration_date else '' }}"
-                                required
-                            >
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="role_id" class="form-label-pro">
-                            Rol en el sistema
-                        </label>
-                        {% set current_role_id = affiliate.user.role_id if affiliate.user else None %}
-                        <select class="form-select form-select-pro" id="role_id" name="role_id">
-                            {% for r in roles_list %}
-                                {% set label = r.description if r.description is defined and r.description else ('Rol #' ~ r.id) %}
-                                <option value="{{ r.id }}" {% if current_role_id == r.id or (not current_role_id and 'AFILIADO' in label|upper) %}selected{% endif %}>
-                                    {{ label }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="email" class="form-label-pro">
-                            Correo de acceso (Portal Afiliado)
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-envelope"></i></span>
-                            <input
-                                type="email"
-                                class="form-control form-control-pro"
-                                id="email"
-                                name="email"
-                                placeholder="Ej. afiliado@sindtrans.bo"
-                                value="{{ affiliate.user.email if affiliate.user else '' }}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="password" class="form-label-pro">
-                            {% if affiliate.user %}Nueva contraseña (opcional){% else %}Contraseña inicial{% endif %}
-                        </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-key"></i></span>
-                            <input
-                                type="password"
-                                class="form-control form-control-pro"
-                                id="password"
-                                name="password"
-                                placeholder="{% if affiliate.user %}Dejar vacío para mantener{% else %}Crear contraseña{% endif %}"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="col-12 pt-1">
-                        <div class="p-3 rounded-3 d-flex align-items-center justify-content-between" style="background-color: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-                            <div class="form-check form-switch mb-0">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="internal_number" class="form-label-pro">
+                                <span>Número interno <span class="text-danger">*</span></span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-hash"></i></span>
                                 <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    role="switch"
-                                    id="is_active"
-                                    name="is_active"
-                                    {% if affiliate.is_active %}checked{% endif %}
+                                    type="text"
+                                    class="form-control form-control-pro text-uppercase"
+                                    id="internal_number"
+                                    name="internal_number"
+                                    placeholder="Ej. INT-001"
+                                    value="{{ affiliate.internal_number }}"
+                                    required
                                 >
-                                <label class="form-check-label small fw-semibold ms-2" style="color: var(--text-main);" for="is_active">
-                                    Afiliado activo en el padrón sindical
-                                </label>
                             </div>
-                            <span class="small d-none d-sm-inline" style="color: var(--text-muted);">Habilita aportes y operaciones</span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="document_id" class="form-label-pro">
+                                <span>Cédula de Identidad <span class="text-danger">*</span></span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-card-heading"></i></span>
+                                <input
+                                    type="text"
+                                    class="form-control form-control-pro text-uppercase"
+                                    id="document_id"
+                                    name="document_id"
+                                    placeholder="Ej. 7845123 LP"
+                                    value="{{ affiliate.document_id }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="affiliate_type" class="form-label-pro">
+                                <span>Clasificación <span class="text-danger">*</span></span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <select class="form-select form-select-pro" id="affiliate_type" name="affiliate_type" required>
+                                <option value="PROPIETARIO" {% if affiliate.affiliate_type == 'PROPIETARIO' %}selected{% endif %}>Propietario</option>
+                                <option value="CHOFER" {% if affiliate.affiliate_type == 'CHOFER' %}selected{% endif %}>Chofer</option>
+                                <option value="AMBOS" {% if affiliate.affiliate_type == 'AMBOS' %}selected{% endif %}>Ambos</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="name" class="form-label-pro">
+                                <span>Nombre completo <span class="text-danger">*</span></span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro"
+                                id="name"
+                                name="name"
+                                placeholder="Ej. Juan Carlos Mamani Quispe"
+                                value="{{ affiliate.name }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-5">
+                            <label for="phone" class="form-label-pro">
+                                <span>Teléfono / Celular</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-telephone"></i></span>
+                                <input
+                                    type="text"
+                                    class="form-control form-control-pro"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="Ej. 71234567"
+                                    value="{{ affiliate.phone or '' }}"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="address" class="form-label-pro">
+                                <span>Dirección domiciliaria</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro"
+                                id="address"
+                                name="address"
+                                placeholder="Ej. Zona Villa Adela, Calle 4 #210"
+                                value="{{ affiliate.address or '' }}"
+                            >
+                        </div>
+
+                        <div class="col-12">
+                            <label for="observation" class="form-label-pro">
+                                <span>Observaciones</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <textarea
+                                class="form-control form-control-pro"
+                                id="observation"
+                                name="observation"
+                                rows="2"
+                                placeholder="Escriba aquí notas o actualizaciones sobre el afiliado..."
+                            >{{ affiliate.observation or '' }}</textarea>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="registration_date" class="form-label-pro">
+                                <span>Fecha de registro <span class="text-danger">*</span></span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-calendar-check"></i></span>
+                                <input
+                                    type="date"
+                                    class="form-control form-control-pro"
+                                    id="registration_date"
+                                    name="registration_date"
+                                    value="{{ affiliate.registration_date.strftime('%Y-%m-%d') if affiliate.registration_date else '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="role_id" class="form-label-pro">
+                                <span>Rol en el sistema</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            {% set current_role_id = affiliate.user.role_id if affiliate.user else None %}
+                            <select class="form-select form-select-pro" id="role_id" name="role_id">
+                                {% for r in roles_list %}
+                                    {% set label = r.description if r.description is defined and r.description else ('Rol #' ~ r.id) %}
+                                    <option value="{{ r.id }}" {% if current_role_id == r.id or (not current_role_id and 'AFILIADO' in label|upper) %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="email" class="form-label-pro">
+                                <span>Correo de acceso</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-envelope"></i></span>
+                                <input
+                                    type="email"
+                                    class="form-control form-control-pro"
+                                    id="email"
+                                    name="email"
+                                    placeholder="Ej. afiliado@sindtrans.bo"
+                                    value="{{ affiliate.user.email if affiliate.user else '' }}"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="password" class="form-label-pro">
+                                <span>{% if affiliate.user %}Nueva contraseña{% else %}Contraseña inicial{% endif %}</span>
+                                <span class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-key"></i></span>
+                                <input
+                                    type="password"
+                                    class="form-control form-control-pro"
+                                    id="password"
+                                    name="password"
+                                    placeholder="{% if affiliate.user %}Dejar vacío para mantener{% else %}Crear contraseña{% endif %}"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="col-12 pt-1">
+                            <div class="p-3 rounded-3 d-flex align-items-center justify-content-between status-switch-box">
+                                <div class="form-check form-switch mb-0">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        role="switch"
+                                        id="is_active"
+                                        name="is_active"
+                                        {% if affiliate.is_active %}checked{% endif %}
+                                    >
+                                    <label class="form-check-label small fw-bold ms-2" style="color: #0f172a;" for="is_active">
+                                        Afiliado activo en el padrón sindical
+                                    </label>
+                                </div>
+                                <span class="small d-none d-sm-inline fw-medium" style="color: #1e3a8a;">Habilita aportes y operaciones</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top border-dark-subtle">
-            <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-dark-ghost px-4">Cancelar</a>
-            <button type="submit" class="btn btn-emerald-pro px-4 fw-semibold">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 form-footer-bar">
+            <a href="{{ url_for('bp_affiliates.listar') }}" class="btn btn-celeste-ghost px-4 fw-semibold">Cancelar</a>
+            <button type="submit" class="btn btn-emerald-pro px-4 fw-bold">
                 <i class="bi bi-check-circle-fill me-1"></i>Guardar Cambios
             </button>
         </div>
@@ -551,6 +696,37 @@ document.addEventListener('DOMContentLoaded', () => {
         placeholderIcon.classList.remove('d-none');
         btnClearPhoto.classList.add('d-none');
     });
+
+    // Resaltar visualmente campos que el usuario modifique
+    const trackedFields = document.querySelectorAll('#affiliateEditForm .form-control-pro, #affiliateEditForm .form-select-pro');
+    const modifiedCounterBadge = document.getElementById('modifiedFieldsCount');
+
+    trackedFields.forEach(field => {
+        const initialVal = field.value;
+        const label = field.closest('.col-md-4, .col-md-5, .col-md-7, .col-12')?.querySelector('.editable-tag');
+
+        const checkChange = () => {
+            const changed = field.value !== initialVal;
+            field.classList.toggle('is-modified', changed);
+            if (label) {
+                label.classList.toggle('modified', changed);
+                label.textContent = changed ? 'Modificado' : 'Editable';
+            }
+            if (modifiedCounterBadge) {
+                const count = document.querySelectorAll('#affiliateEditForm .is-modified').length;
+                modifiedCounterBadge.textContent = count === 1 ? '1 cambio' : `${count} cambios`;
+            }
+        };
+
+        field.addEventListener('input', checkChange);
+        field.addEventListener('change', checkChange);
+    });
+
+    const formEl = document.getElementById('affiliateEditForm');
+    if (formEl) {
+        formEl.addEventListener('submit', stopCamera);
+    }
+    window.addEventListener('beforeunload', stopCamera);
 });
 </script>
 {% endblock %}
