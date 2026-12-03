@@ -96,7 +96,6 @@ def listar():
         periodo=periodo,
     )
 
-
 @bp_contributions.route('/crear', methods=['GET', 'POST'])
 @login_required
 @admin_required
@@ -104,6 +103,7 @@ def crear():
     affiliates = Affiliate.query.filter_by(is_active=True).order_by(Affiliate.internal_number.asc()).all()
     default_period = date.today().strftime('%Y-%m')
     default_pay_date = date.today().strftime('%Y-%m-%d')
+    default_receipt_number = _next_receipt_number()
 
     if request.method == 'POST':
         affiliate_id_raw = request.form.get('affiliate_id', '').strip()
@@ -111,7 +111,6 @@ def crear():
         period = request.form.get('period', '').strip() or default_period
         amount = _parse_amount(request.form.get('amount', ''))
         status = request.form.get('status', 'PENDIENTE').strip().upper()
-        receipt_number = request.form.get('receipt_number', '').strip() or None
         payment_date_raw = request.form.get('payment_date', '').strip()
         observation_text = request.form.get('observation', '').strip() or None
 
@@ -130,6 +129,7 @@ def crear():
                 form_data=request.form,
                 default_period=default_period,
                 default_pay_date=default_pay_date,
+                default_receipt_number=default_receipt_number,
             )
 
         affiliate = Affiliate.query.get(int(affiliate_id_raw))
@@ -141,7 +141,10 @@ def crear():
                 form_data=request.form,
                 default_period=default_period,
                 default_pay_date=default_pay_date,
+                default_receipt_number=default_receipt_number,
             )
+
+        receipt_number = _next_receipt_number()
 
         kwargs = {
             'affiliate_id': affiliate.id,
@@ -166,7 +169,7 @@ def crear():
         try:
             db.session.add(contribution)
             db.session.commit()
-            flash(f'Aporte de Bs {amount:.2f} registrado para "{affiliate.name}".', 'success')
+            flash(f'Aporte de Bs {amount:.2f} registrado con Recibo N° {receipt_number} para "{affiliate.name}".', 'success')
             return redirect(url_for('bp_contributions.listar'))
         except IntegrityError:
             db.session.rollback()
@@ -177,6 +180,7 @@ def crear():
                 form_data=request.form,
                 default_period=default_period,
                 default_pay_date=default_pay_date,
+                default_receipt_number=_next_receipt_number(),
             )
 
     return render_template(
@@ -185,6 +189,7 @@ def crear():
         form_data={},
         default_period=default_period,
         default_pay_date=default_pay_date,
+        default_receipt_number=default_receipt_number,
     )
 
 
@@ -262,3 +267,33 @@ def anular(contribution_id):
     db.session.commit()
     flash('Aporte marcado como ANULADO.', 'info')
     return redirect(url_for('bp_contributions.listar'))
+
+@bp_contributions.route('/<int:contribution_id>/recibo')
+@login_required
+@admin_required
+def recibo(contribution_id):
+    contribution = Contribution.query.get_or_404(contribution_id)
+    affiliate = contribution.affiliate or Affiliate.query.get(contribution.affiliate_id)
+    obs_attr = _get_obs_attr()
+    observation_text = getattr(contribution, obs_attr, None) if obs_attr else None
+
+    return render_template(
+        'contributions/recibo.html',
+        contribution=contribution,
+        affiliate=affiliate,
+        observation_text=observation_text,
+        printed_at=datetime.now(),
+    )
+def _next_receipt_number():
+    max_num = 0
+    if hasattr(Contribution, 'receipt_number'):
+        rows = db.session.query(Contribution.receipt_number).filter(
+            Contribution.receipt_number.isnot(None)
+        ).all()
+        for (raw_val,) in rows:
+            digits = ''.join(ch for ch in str(raw_val) if ch.isdigit())
+            if digits:
+                num = int(digits)
+                if num > max_num:
+                    max_num = num
+    return f"{max_num + 1:03d}"

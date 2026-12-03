@@ -256,3 +256,18 @@ def anular(sanction_id):
     db.session.commit()
     flash(f'Sanción #{sanction.id} ANULADA.', 'info')
     return redirect(url_for('bp_sanctions.listar'))
+@bp_sanctions.route('/<int:sanction_id>/recibo')
+@login_required
+@admin_required
+def recibo(sanction_id):
+    sanction = Sanction.query.get_or_404(sanction_id)
+    affiliate = sanction.affiliate or Affiliate.query.get(sanction.affiliate_id)
+    vehicle = sanction.vehicle or (Vehicle.query.get(sanction.vehicle_id) if sanction.vehicle_id else None)
+
+    return render_template(
+        'sanctions/recibo.html',
+        sanction=sanction,
+        affiliate=affiliate,
+        vehicle=vehicle,
+        printed_at=datetime.now(),
+    )

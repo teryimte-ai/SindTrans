@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Recibo de Aporte #{{ contribution.id }} | SINDTRANS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #dbeafe;
+            color: #0f172a;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 1.5rem;
+        }
+
+        .print-toolbar {
+            max-width: 215.9mm;
+            margin: 0 auto 1rem auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .media-carta-sheet {
+            width: 100%;
+            max-width: 215.9mm;
+            min-height: 139.7mm;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 2px solid #93c5fd;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .recibo-header {
+            background: linear-gradient(135deg, #172554 0%, #1d4ed8 60%, #0284c7 100%);
+            color: #ffffff;
+            padding: 1rem 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .recibo-body {
+            padding: 1.1rem 1.4rem;
+            flex-grow: 1;
+        }
+
+        .info-box-celeste {
+            background-color: #f8fafc;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+        }
+
+        .estado-banner {
+            border-radius: 10px;
+            padding: 0.55rem 0.9rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+            font-size: 0.9rem;
+        }
+
+        .estado-pagado {
+            background-color: #dcfce7;
+            border: 1.5px solid #22c55e;
+            color: #166534;
+        }
+
+        .estado-pendiente {
+            background-color: #fef3c7;
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .estado-anulado {
+            background-color: #e2e8f0;
+            border: 1.5px solid #64748b;
+            color: #334155;
+        }
+
+        .monto-destacado {
+            background-color: #eff6ff;
+            border: 1.5px solid #60a5fa;
+            border-radius: 10px;
+            padding: 0.65rem 1rem;
+            text-align: right;
+        }
+
+        .firma-line {
+            border-top: 1px solid #475569;
+            padding-top: 0.35rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #334155;
+        }
+
+        .recibo-footer {
+            background-color: #eff6ff;
+            border-top: 1.5px solid #bfdbfe;
+            padding: 0.55rem 1.4rem;
+            font-size: 0.75rem;
+            color: #475569;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @page {
+            size: letter portrait;
+            margin: 8mm;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .media-carta-sheet {
+                width: 100%;
+                max-width: none;
+                min-height: 128mm;
+                box-shadow: none !important;
+                border-radius: 8px;
+                border: 1.5px solid #3b82f6;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .recibo-header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .estado-banner,
+            .monto-destacado,
+            .info-box-celeste,
+            .recibo-footer {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print">
+        <a href="{{ url_for('bp_contributions.listar') }}" class="btn btn-light border fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>Volver a aportes
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-primary fw-bold px-4">
+            <i class="bi bi-printer-fill me-1"></i>Imprimir recibo
+        </button>
+    </div>
+
+    <div class="media-carta-sheet">
+        <!-- Encabezado -->
+        <div class="recibo-header">
+            <div>
+                <div class="fw-bold fs-5 lh-1">SINDTRANS</div>
+                <small class="opacity-75">Sindicato de Transporte · Comprobante de Aporte Sindical</small>
+            </div>
+            <div class="text-end">
+                <div class="small text-uppercase opacity-75">Recibo / Registro</div>
+                <div class="fw-bold fs-6">
+                    {% if contribution.receipt_number %}
+                        N° {{ contribution.receipt_number }}
+                    {% else %}
+                        #{{ "%05d"|format(contribution.id) }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuerpo -->
+        <div class="recibo-body">
+            <!-- Estado explícito del aporte -->
+            {% if contribution.status == 'PAGADO' %}
+                <div class="estado-banner estado-pagado">
+                    <span><i class="bi bi-check-circle-fill me-2"></i>ESTADO DEL APORTE: PAGADO</span>
+                    <span class="badge text-bg-success">COMPROBANTE CANCELADO</span>
+                </div>
+            {% elif contribution.status == 'PENDIENTE' %}
+                <div class="estado-banner estado-pendiente">
+                    <span><i class="bi bi-clock-history me-2"></i>ESTADO DEL APORTE: PENDIENTE DE PAGO</span>
+                    <span class="badge text-bg-warning">AVISO / PENDIENTE</span>
+                </div>
+            {% else %}
+                <div class="estado-banner estado-anulado">
+                    <span><i class="bi bi-x-circle-fill me-2"></i>ESTADO DEL APORTE: {{ contribution.status }}</span>
+                    <span class="badge text-bg-secondary">SIN VALIDEZ DE COBRO</span>
+                </div>
+            {% endif %}
+
+            <div class="row g-2 mb-2">
+                <div class="col-md-7">
+                    <div class="info-box-celeste h-100">
+                        <div class="small text-muted fw-semibold">Afiliado</div>
+                        <div class="fw-bold text-dark">
+                            {{ affiliate.name if affiliate else ('Afiliado #' ~ contribution.affiliate_id) }}
+                        </div>
+                        {% if affiliate %}
+                        <div class="small text-secondary mt-1">
+                            <strong>N° Interno:</strong> {{ affiliate.internal_number }}
+                            <span class="mx-2">|</span>
+                            <strong>CI:</strong> {{ affiliate.document_id }}
+                            {% if affiliate.affiliate_type %}
+                                <span class="mx-2">|</span>
+                                <strong>Tipo:</strong> {{ affiliate.affiliate_type }}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="monto-destacado h-100 d-flex flex-column justify-content-center">
+                        <div class="small text-primary fw-semibold">Monto del aporte</div>
+                        <div class="fs-4 fw-bold text-primary lh-1 my-1">
+                            Bs {{ "%.2f"|format(contribution.amount or 0) }}
+                        </div>
+                        <div class="small text-muted">
+                            Periodo: <strong>{{ contribution.period }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box-celeste mb-2">
+                <div class="row g-2 small">
+                    <div class="col-sm-6">
+                        <span class="text-muted">Concepto:</span>
+                        <strong class="text-dark d-block">{{ contribution.concept }}</strong>
+                    </div>
+                    <div class="col-sm-3">
+                        <span class="text-muted">Fecha de pago:</span>
+                        <strong class="text-dark d-block">
+                            {{ contribution.payment_date.strftime('%d/%m/%Y') if contribution.payment_date else 'No registrada' }}
+                        </strong>
+                    </div>
+                    <div class="col-sm-3">
+                        <span class="text-muted">Estado actual:</span>
+                        <strong class="text-dark d-block">{{ contribution.status }}</strong>
+                    </div>
+                </div>
+                {% if observation_text %}
+                <div class="small text-muted mt-2 pt-1 border-top">
+                    <strong>Observación:</strong> {{ observation_text }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Firmas -->
+            <div class="row g-4 mt-3 pt-2">
+                <div class="col-6">
+                    <div class="firma-line">Entregado / Afiliado</div>
+                </div>
+                <div class="col-6">
+                    <div class="firma-line">Recibido / Secretaría - Tesorería</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie -->
+        <div class="recibo-footer">
+            <span>Emitido: {{ printed_at.strftime('%d/%m/%Y %H:%M') }}</span>
+            <span>SINDTRANS</span>
+        </div>
+    </div>
+</body>
+</html>

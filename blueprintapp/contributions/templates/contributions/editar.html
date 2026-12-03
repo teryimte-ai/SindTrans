@@ -128,14 +128,22 @@
             </div>
 
             <div class="col-md-3">
-                <label for="receipt_number" class="form-label">N° de Recibo</label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="receipt_number"
-                    name="receipt_number"
-                    value="{{ contribution.receipt_number if contribution.receipt_number is defined and contribution.receipt_number else '' }}"
-                >
+                <label for="receipt_number" class="form-label-pro">
+                    <span>N° de Recibo</span>
+                    <span class="field-state-tag optional">Automático</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text input-group-text-pro">N°</span>
+                    <input
+                        type="text"
+                        class="form-control form-control-pro fw-bold bg-light text-primary"
+                        id="receipt_number"
+                        name="receipt_number"
+                        value="{{ default_receipt_number if default_receipt_number is defined else '001' }}"
+                        readonly
+                        tabindex="-1"
+                    >
+                </div>
             </div>
 
             <div class="col-md-4">

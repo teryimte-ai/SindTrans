@@ -276,6 +276,14 @@
                                 </button>
                             </form>
                             {% endif %}
+                            <a
+                                href="{{ url_for('bp_contributions.recibo', contribution_id=c.id) }}"
+                                target="_blank"
+                                class="btn btn-sm btn-outline-info text-dark"
+                                title="Imprimir recibo (media carta)"
+                            >
+                                <i class="bi bi-printer"></i>
+                            </a>
                         </div>
                     </td>
                 </tr>

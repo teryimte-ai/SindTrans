@@ -396,6 +396,14 @@
                                 </button>
                             </form>
                             {% endif %}
+                            <a
+                                href="{{ url_for('bp_sanctions.recibo', sanction_id=s.id) }}"
+                                target="_blank"
+                                class="btn btn-sm btn-outline-info text-dark"
+                                title="Imprimir boleta de sanción (media carta)"
+                            >
+                                <i class="bi bi-printer"></i>
+                            </a>
                         </div>
                     </td>
                 </tr>
