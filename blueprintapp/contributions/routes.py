@@ -198,51 +198,29 @@ def crear():
 @admin_required
 def editar(contribution_id):
     contribution = Contribution.query.get_or_404(contribution_id)
-    affiliates = Affiliate.query.order_by(Affiliate.internal_number.asc()).all()
+    if contribution.status == 'ANULADO':
+        flash('Este aporte está ANULADO y ya no se puede editar.', 'warning')
+        return redirect(url_for('bp_contributions.listar'))
 
     if request.method == 'POST':
-        affiliate_id_raw = request.form.get('affiliate_id', '').strip()
         concept = request.form.get('concept', '').strip()
-        period = request.form.get('period', '').strip()
-        amount = _parse_amount(request.form.get('amount', ''))
-        status = request.form.get('status', contribution.status).strip().upper()
-        receipt_number = request.form.get('receipt_number', '').strip() or None
-        payment_date = _parse_date(request.form.get('payment_date', ''))
-        observation_text = request.form.get('observation', '').strip() or None
 
-        if status not in VALID_STATUSES:
-            status = contribution.status
+        if not concept:
+            flash('Indica el concepto del aporte.', 'warning')
+            return render_template('contributions/editar.html', contribution=contribution)
 
-        if status == 'PAGADO' and not payment_date:
-            payment_date = date.today()
-
-        if not affiliate_id_raw.isdigit() or not concept or not period or amount is None:
-            flash('Revisa afiliado, concepto, periodo y monto válido.', 'warning')
-            return render_template('contributions/editar.html', contribution=contribution, affiliates=affiliates)
-
-        contribution.affiliate_id = int(affiliate_id_raw)
+        # Solo se modifica el concepto; el estado (PAGADO / PENDIENTE / ANULADO) permanece intacto
         contribution.concept = concept
-        contribution.period = period
-        contribution.amount = amount
-        contribution.status = status
-        if hasattr(Contribution, 'payment_date'):
-            contribution.payment_date = payment_date
-        if hasattr(Contribution, 'receipt_number'):
-            contribution.receipt_number = receipt_number
-
-        obs_attr = _get_obs_attr()
-        if obs_attr:
-            setattr(contribution, obs_attr, observation_text)
 
         try:
             db.session.commit()
-            flash('Aporte actualizado correctamente.', 'success')
+            flash('Concepto del aporte actualizado correctamente.', 'success')
             return redirect(url_for('bp_contributions.listar'))
         except IntegrityError:
             db.session.rollback()
             flash('No se pudo actualizar el aporte por conflicto de datos.', 'danger')
 
-    return render_template('contributions/editar.html', contribution=contribution, affiliates=affiliates)
+    return render_template('contributions/editar.html', contribution=contribution)
 
 
 @bp_contributions.route('/<int:contribution_id>/marcar-pagado', methods=['POST'])

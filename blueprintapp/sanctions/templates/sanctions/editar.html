@@ -241,7 +241,7 @@
             <li class="breadcrumb-item">
                 <a href="{{ url_for('bp_sanctions.listar') }}" class="text-decoration-none sanc-breadcrumb-link">Sanciones</a>
             </li>
-            <li class="breadcrumb-item active fw-semibold sanc-breadcrumb-active">Editar · #{{ sanction.id }}</li>
+            <li class="breadcrumb-item active fw-semibold sanc-breadcrumb-active">Editar Concepto · #{{ sanction.id }}</li>
         </ol>
     </nav>
     <a href="{{ url_for('bp_sanctions.listar') }}" class="btn btn-celeste-ghost btn-sm px-3 fw-semibold">
@@ -256,22 +256,21 @@
                 <i class="bi bi-pencil-square fs-4"></i>
             </div>
             <div>
-                <h2 class="h5 fw-bold mb-0 text-white">Actualizar Sanción #{{ sanction.id }}</h2>
-                <small class="header-subtext">Modifica multa, días de suspensión, motivo o estado.</small>
+                <h2 class="h5 fw-bold mb-0 text-white">Editar Concepto de Sanción #{{ sanction.id }}</h2>
+                <small class="header-subtext">Actualiza el concepto / motivo y el día de sanción. El estado permanece protegido.</small>
             </div>
         </div>
-        <span class="badge rounded-pill fw-bold px-3 py-2 header-badge-edit">EDITAR</span>
+        <span class="badge rounded-pill fw-bold px-3 py-2 header-badge-edit">SOLO CONCEPTO</span>
     </div>
 
     <form method="POST" action="{{ url_for('bp_sanctions.editar', sanction_id=sanction.id) }}" id="sanctionEditForm" class="p-4">
         <div class="row g-4">
-            <!-- Columna Principal: Campos Editables -->
             <div class="col-lg-8">
                 <div class="fields-zone-box">
                     <div class="fields-zone-banner mb-3 d-flex align-items-center justify-content-between gap-2">
                         <span>
                             <i class="bi bi-pencil-fill me-1"></i>
-                            Haz clic en cualquiera de los campos con borde celeste para actualizar su valor.
+                            Solo puedes modificar el <strong>concepto / motivo</strong> y el <strong>día de sanción</strong>.
                         </span>
                         <span id="modifiedFieldsCount" class="badge bg-success-subtle text-success border border-success-subtle">
                             0 cambios
@@ -279,28 +278,24 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="affiliate_id" class="form-label-pro">
-                                <span>Afiliado sancionado <span class="text-danger">*</span></span>
+                        <div class="col-12">
+                            <label for="reason" class="form-label-pro">
+                                <span>Concepto / Motivo de la sanción <span class="text-danger">*</span></span>
                                 <span class="editable-tag">Editable</span>
                             </label>
-                            <select class="form-select form-select-pro" id="affiliate_id" name="affiliate_id" required>
-                                {% for aff in affiliates %}
-                                <option
-                                    value="{{ aff.id }}"
-                                    data-label="{{ aff.internal_number }} — {{ aff.name }}"
-                                    data-ci="{{ aff.document_id or 'S/CI' }}"
-                                    {% if sanction.affiliate_id == aff.id %}selected{% endif %}
-                                >
-                                    {{ aff.internal_number }} — {{ aff.name }} ({{ aff.document_id }})
-                                </option>
-                                {% endfor %}
-                            </select>
+                            <textarea
+                                class="form-control form-control-pro fw-semibold"
+                                id="reason"
+                                name="reason"
+                                rows="2"
+                                required
+                                autofocus
+                            >{{ sanction.reason }}</textarea>
                         </div>
 
-                        <div class="col-md-3">
+                        <div class="col-md-5">
                             <label for="sanction_date" class="form-label-pro">
-                                <span>Fecha sanción <span class="text-danger">*</span></span>
+                                <span>Día de sanción <span class="text-danger">*</span></span>
                                 <span class="editable-tag">Editable</span>
                             </label>
                             <div class="input-group">
@@ -316,95 +311,65 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3">
-                            <label for="status" class="form-label-pro">
-                                <span>Estado</span>
-                                <span class="editable-tag">Editable</span>
+                        <div class="col-md-7">
+                            <label class="form-label-pro">
+                                <span>Afiliado sancionado</span>
+                                <span class="badge bg-info-subtle text-dark border border-info">Fijo</span>
                             </label>
-                            <select class="form-select form-select-pro" id="status" name="status">
-                                <option value="ACTIVA" {% if sanction.status == 'ACTIVA' %}selected{% endif %}>Activa</option>
-                                <option value="PENDIENTE" {% if sanction.status == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
-                                <option value="PAGADA" {% if sanction.status == 'PAGADA' %}selected{% endif %}>Pagada</option>
-                                <option value="RESUELTA" {% if sanction.status == 'RESUELTA' %}selected{% endif %}>Resuelta</option>
-                                <option value="ANULADA" {% if sanction.status == 'ANULADA' %}selected{% endif %}>Anulada</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="fine_amount" class="form-label-pro">
-                                <span>Monto de multa (Bs)</span>
-                                <span class="editable-tag">Editable</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text input-group-text-pro">Bs</span>
-                                <input
-                                    type="number"
-                                    step="0.50"
-                                    min="0"
-                                    class="form-control form-control-pro fw-bold"
-                                    id="fine_amount"
-                                    name="fine_amount"
-                                    value="{{ '%.2f'|format(sanction.fine_amount or 0) }}"
-                                >
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="suspension_days" class="form-label-pro">
-                                <span>Días de suspensión</span>
-                                <span class="editable-tag">Editable</span>
-                            </label>
-                            <div class="input-group">
-                                <span class="input-group-text input-group-text-pro"><i class="bi bi-hourglass-split"></i></span>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="365"
-                                    class="form-control form-control-pro"
-                                    id="suspension_days"
-                                    name="suspension_days"
-                                    value="{{ sanction.suspension_days or 0 }}"
-                                >
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label for="vehicle_id" class="form-label-pro">
-                                <span>Vehículo involucrado</span>
-                                <span class="editable-tag">Editable</span>
-                            </label>
-                            <select class="form-select form-select-pro" id="vehicle_id" name="vehicle_id">
-                                <option value="">Ninguno / No aplica</option>
-                                {% for v in vehicles %}
-                                <option
-                                    value="{{ v.id }}"
-                                    data-plate="{{ v.plate }}"
-                                    {% if sanction.vehicle_id == v.id %}selected{% endif %}
-                                >
-                                    {{ v.plate }} — {{ v.brand }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div class="col-12">
-                            <label for="reason" class="form-label-pro">
-                                <span>Motivo / Falta cometida <span class="text-danger">*</span></span>
-                                <span class="editable-tag">Editable</span>
-                            </label>
-                            <textarea
+                            <input
+                                type="text"
                                 class="form-control form-control-pro"
-                                id="reason"
-                                name="reason"
-                                rows="2"
-                                required
-                            >{{ sanction.reason }}</textarea>
+                                value="{{ (sanction.affiliate.internal_number ~ ' — ' ~ sanction.affiliate.name) if sanction.affiliate else ('Afiliado #' ~ sanction.affiliate_id) }}"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label-pro">
+                                <span>Multa (Bs)</span>
+                                <span class="badge bg-info-subtle text-dark border border-info">Fijo</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro fw-bold"
+                                value="Bs {{ '%.2f'|format(sanction.fine_amount or 0) }}"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label-pro">
+                                <span>Días suspensión</span>
+                                <span class="badge bg-info-subtle text-dark border border-info">Fijo</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro"
+                                value="{{ sanction.suspension_days or 0 }} días"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label-pro">
+                                <span>Estado actual</span>
+                                <span class="badge bg-info-subtle text-dark border border-info">Protegido</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro fw-bold"
+                                value="{{ sanction.status }}"
+                                readonly
+                                tabindex="-1"
+                            >
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Columna Lateral: Resumen Actualizado -->
             <div class="col-lg-4">
                 <div class="sanction-summary-card h-100 d-flex flex-column justify-content-between">
                     <div>
@@ -412,42 +377,30 @@
                             <span class="badge rounded-pill px-3 py-1 header-badge-edit">
                                 <i class="bi bi-shield-exclamation me-1"></i>Sanción #{{ sanction.id }}
                             </span>
-                            <span id="previewStatusBadge" class="badge text-bg-danger">{{ sanction.status }}</span>
+                            <span class="badge {{ 'text-bg-success' if sanction.status == 'PAGADA' else ('text-bg-secondary' if sanction.status == 'ANULADA' else 'text-bg-danger') }}">
+                                {{ sanction.status }}
+                            </span>
                         </div>
 
                         <div class="summary-box mb-3">
                             <div class="small header-subtext mb-1">Afiliado sancionado</div>
-                            <div id="previewAffiliateName" class="fw-bold text-white">
-                                {{ sanction.affiliate.internal_number ~ ' — ' ~ sanction.affiliate.name if sanction.affiliate else 'Afiliado' }}
+                            <div class="fw-bold text-white">
+                                {{ (sanction.affiliate.internal_number ~ ' — ' ~ sanction.affiliate.name) if sanction.affiliate else 'Afiliado' }}
                             </div>
-                            <div id="previewAffiliateCi" class="small header-subtext mt-1">
-                                CI: {{ sanction.affiliate.document_id if sanction.affiliate and sanction.affiliate.document_id else '—' }}
+                            <div class="small header-subtext mt-1">
+                                Día: <strong id="previewSanctionDate" class="text-white">{{ sanction.sanction_date.strftime('%d/%m/%Y') if sanction.sanction_date else '—' }}</strong>
                             </div>
                         </div>
 
                         <div class="summary-box">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="small header-subtext">Multa:</span>
-                                <span id="previewFinePill" class="badge rounded-pill px-3 py-1 fine-amount-pill">
-                                    Bs {{ '%.2f'|format(sanction.fine_amount or 0) }}
-                                </span>
-                            </div>
-                            <div class="d-flex align-items-center justify-content-between small header-subtext mb-1">
-                                <span>Suspensión:</span>
-                                <strong id="previewSuspension" class="text-white">{{ sanction.suspension_days or 0 }} días</strong>
-                            </div>
-                            <div class="d-flex align-items-center justify-content-between small header-subtext">
-                                <span>Vehículo:</span>
-                                <strong id="previewVehicle" class="text-white">
-                                    {{ sanction.vehicle.plate if sanction.vehicle else 'No aplica' }}
-                                </strong>
-                            </div>
+                            <div class="small header-subtext mb-1">Concepto / Motivo:</div>
+                            <div id="previewSanctionReason" class="fw-semibold text-white small">{{ sanction.reason }}</div>
                         </div>
                     </div>
 
                     <div class="mt-3 pt-2 small header-subtext">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Verifica el monto y estado antes de guardar los cambios disciplinarios.
+                        <i class="bi bi-shield-lock me-1"></i>
+                        El estado se gestiona desde los botones de cumplimiento, cobro o anulación.
                     </div>
                 </div>
             </div>
@@ -464,61 +417,29 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const affSelect = document.getElementById('affiliate_id');
-    const statusSelect = document.getElementById('status');
-    const fineInput = document.getElementById('fine_amount');
-    const suspInput = document.getElementById('suspension_days');
-    const vehSelect = document.getElementById('vehicle_id');
+    const reasonInput = document.getElementById('reason');
+    const dateInput = document.getElementById('sanction_date');
+    const previewReason = document.getElementById('previewSanctionReason');
+    const previewDate = document.getElementById('previewSanctionDate');
+    const modifiedBadge = document.getElementById('modifiedFieldsCount');
 
-    const prevAffName = document.getElementById('previewAffiliateName');
-    const prevAffCi = document.getElementById('previewAffiliateCi');
-    const prevFine = document.getElementById('previewFinePill');
-    const prevSusp = document.getElementById('previewSuspension');
-    const prevVeh = document.getElementById('previewVehicle');
-    const prevStatus = document.getElementById('previewStatusBadge');
-    const modifiedCounterBadge = document.getElementById('modifiedFieldsCount');
+    const editableFields = [reasonInput, dateInput].filter(Boolean);
 
-    const trackedFields = document.querySelectorAll('#sanctionEditForm .form-control-pro, #sanctionEditForm .form-select-pro');
-
-    function updateSummaryPreview() {
-        if (affSelect && prevAffName && prevAffCi) {
-            const opt = affSelect.options[affSelect.selectedIndex];
-            if (opt && opt.value) {
-                prevAffName.textContent = opt.dataset.label || opt.textContent.trim();
-                prevAffCi.textContent = `CI: ${opt.dataset.ci || '—'}`;
-            }
+    function syncEditSummary() {
+        if (previewReason && reasonInput) {
+            previewReason.textContent = reasonInput.value.trim() || 'Sin concepto';
         }
-        if (fineInput && prevFine) {
-            const val = parseFloat(fineInput.value);
-            prevFine.textContent = Number.isFinite(val) && val >= 0 ? `Bs ${val.toFixed(2)}` : 'Bs 0.00';
-        }
-        if (suspInput && prevSusp) {
-            const days = parseInt(suspInput.value, 10);
-            const safeDays = Number.isFinite(days) && days > 0 ? days : 0;
-            prevSusp.textContent = safeDays === 1 ? '1 día' : `${safeDays} días`;
-        }
-        if (vehSelect && prevVeh) {
-            const vOpt = vehSelect.options[vehSelect.selectedIndex];
-            prevVeh.textContent = vOpt && vOpt.value ? (vOpt.dataset.plate || vOpt.textContent.trim()) : 'No aplica';
-        }
-        if (statusSelect && prevStatus) {
-            const st = statusSelect.value || 'ACTIVA';
-            prevStatus.textContent = st;
-            if (st === 'PAGADA' || st === 'RESUELTA') {
-                prevStatus.className = 'badge text-bg-success';
-            } else if (st === 'PENDIENTE') {
-                prevStatus.className = 'badge text-bg-warning text-dark';
-            } else if (st === 'ANULADA') {
-                prevStatus.className = 'badge text-bg-secondary';
-            } else {
-                prevStatus.className = 'badge text-bg-danger';
+        if (previewDate && dateInput && dateInput.value) {
+            const parts = dateInput.value.split('-');
+            if (parts.length === 3) {
+                previewDate.textContent = `${parts[2]}/${parts[1]}/${parts[0]}`;
             }
         }
     }
 
-    trackedFields.forEach(field => {
+    editableFields.forEach(field => {
         const initialVal = field.value;
-        const tag = field.closest('.col-md-3, .col-md-4, .col-md-6, .col-12')?.querySelector('.editable-tag');
+        const tag = field.closest('.col-12, .col-md-5')?.querySelector('.editable-tag');
 
         const handleChange = () => {
             const changed = field.value !== initialVal;
@@ -527,18 +448,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 tag.classList.toggle('modified', changed);
                 tag.textContent = changed ? 'Modificado' : 'Editable';
             }
-            if (modifiedCounterBadge) {
+            if (modifiedBadge) {
                 const count = document.querySelectorAll('#sanctionEditForm .is-modified').length;
-                modifiedCounterBadge.textContent = count === 1 ? '1 cambio' : `${count} cambios`;
+                modifiedBadge.textContent = count === 1 ? '1 cambio' : `${count} cambios`;
             }
-            updateSummaryPreview();
+            syncEditSummary();
         };
 
         field.addEventListener('input', handleChange);
         field.addEventListener('change', handleChange);
     });
 
-    updateSummaryPreview();
+    syncEditSummary();
 });
 </script>
+
 {% endblock %}

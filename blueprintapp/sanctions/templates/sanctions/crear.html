@@ -260,13 +260,19 @@
             </div>
             <div>
                 <h2 class="h5 fw-bold mb-0 text-white">Registro de Sanción / Multa</h2>
-                <small class="header-subtext">Registra motivo, monto de multa en bolivianos, días de suspensión y estado.</small>
+                <small class="header-subtext">Elige el afiliado (sus vehículos cargan automáticamente), día de sanción y monto.</small>
             </div>
         </div>
         <span class="badge rounded-pill fw-bold px-3 py-2 header-badge-pill">DISCIPLINA</span>
     </div>
 
-    <form method="POST" action="{{ url_for('bp_sanctions.crear') }}" id="sanctionCreateForm" class="p-4">
+    <form
+        method="POST"
+        action="{{ url_for('bp_sanctions.crear') }}"
+        id="sanctionCreateForm"
+        class="p-4"
+        data-selected-vehicle="{{ form_data.get('vehicle_id', '') }}"
+    >
         <div class="row g-4">
             <!-- Columna Principal: Campos Bien Demarcados -->
             <div class="col-lg-8">
@@ -305,7 +311,7 @@
 
                         <div class="col-md-3">
                             <label for="sanction_date" class="form-label-pro">
-                                <span>Fecha sanción <span class="text-danger">*</span></span>
+                                <span>Día de sanción <span class="text-danger">*</span></span>
                                 <span class="field-state-tag">Requerido</span>
                             </label>
                             <div class="input-group">
@@ -326,18 +332,19 @@
                                 <span>Estado</span>
                                 <span class="field-state-tag optional">Estado</span>
                             </label>
-                            {% set sel_status = form_data.get('status', 'ACTIVA') %}
+                            {% set sel_status = form_data.get('status', 'PENDIENTE') %}
                             <select class="form-select form-select-pro" id="status" name="status">
-                                <option value="ACTIVA" {% if sel_status == 'ACTIVA' %}selected{% endif %}>Activa</option>
                                 <option value="PENDIENTE" {% if sel_status == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
                                 <option value="PAGADA" {% if sel_status == 'PAGADA' %}selected{% endif %}>Pagada</option>
-                                <option value="RESUELTA" {% if sel_status == 'RESUELTA' %}selected{% endif %}>Resuelta</option>
+                                <option value="ANULADA" {% if sel_status == 'ANULADA' %}selected{% endif %}>Anulada</option>
                             </select>
                         </div>
 
-                        <div class="col-md-4">
+                    
+
+                        <div class="col-md-3">
                             <label for="fine_amount" class="form-label-pro">
-                                <span>Monto de multa (Bs) <span class="text-danger">*</span></span>
+                                <span>Multa (Bs) <span class="text-danger">*</span></span>
                                 <span class="field-state-tag optional">Monto</span>
                             </label>
                             <div class="input-group">
@@ -355,9 +362,9 @@
                             </div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label for="suspension_days" class="form-label-pro">
-                                <span>Días de suspensión</span>
+                                <span>Días suspensión</span>
                                 <span class="field-state-tag optional">Opcional</span>
                             </label>
                             <div class="input-group">
@@ -374,14 +381,14 @@
                             </div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <label for="vehicle_id" class="form-label-pro">
-                                <span>Vehículo (opcional)</span>
-                                <span class="field-state-tag optional">Opcional</span>
+                                <span>Vehículo del afiliado</span>
+                                <span id="vehicleCountTag" class="field-state-tag optional">Auto</span>
                             </label>
                             {% set sel_veh = form_data.get('vehicle_id', '')|string %}
                             <select class="form-select form-select-pro" id="vehicle_id" name="vehicle_id">
-                                <option value="">Ninguno / No aplica</option>
+                                <option value="">Selecciona primero un afiliado...</option>
                                 {% for v in vehicles %}
                                 <option
                                     value="{{ v.id }}"
@@ -392,21 +399,26 @@
                                 </option>
                                 {% endfor %}
                             </select>
+                            <div id="affiliateVehicleHint" class="small text-secondary mt-1">
+                                <i class="bi bi-bus-front text-primary me-1"></i>
+                                Al elegir un afiliado aparecerán sus unidades asignadas.
+                            </div>
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-md-7">
                             <label for="reason" class="form-label-pro">
                                 <span>Motivo / Falta cometida <span class="text-danger">*</span></span>
                                 <span class="field-state-tag">Requerido</span>
                             </label>
-                            <textarea
+                            <input
+                                type="text"
                                 class="form-control form-control-pro"
                                 id="reason"
                                 name="reason"
-                                rows="2"
                                 placeholder="Ej. Inasistencia a asamblea ordinaria / Incumplimiento de turno en ruta..."
+                                value="{{ form_data.get('reason', '') }}"
                                 required
-                            >{{ form_data.get('reason', '') }}</textarea>
+                            >
                         </div>
                     </div>
                 </div>
@@ -420,13 +432,16 @@
                             <span class="badge rounded-pill px-3 py-1 header-badge-pill">
                                 <i class="bi bi-shield-exclamation me-1"></i>Resumen
                             </span>
-                            <span id="previewStatusBadge" class="badge text-bg-danger">ACTIVA</span>
+                            <span id="previewStatusBadge" class="badge text-bg-danger">PENDIENTE</span>
                         </div>
 
                         <div class="summary-box mb-3">
                             <div class="small header-subtext mb-1">Afiliado seleccionado</div>
                             <div id="previewAffiliateName" class="fw-bold text-white">Sin seleccionar</div>
                             <div id="previewAffiliateCi" class="small header-subtext mt-1">CI: —</div>
+                            <div class="small header-subtext mt-1">
+                                Día: <strong id="previewSanctionDate" class="text-white">{{ form_data.get('sanction_date', default_date) }}</strong>
+                            </div>
                         </div>
 
                         <div class="summary-box">
@@ -437,8 +452,8 @@
                                 </span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between small header-subtext mb-1">
-                                <span>Suspensión:</span>
-                                <strong id="previewSuspension" class="text-white">0 días</strong>
+                                <span>Día de sanción:</span>
+                                <strong id="previewComplianceText" class="text-white">Sin marcar</strong>
                             </div>
                             <div class="d-flex align-items-center justify-content-between small header-subtext">
                                 <span>Vehículo:</span>
@@ -449,7 +464,7 @@
 
                     <div class="mt-3 pt-2 small header-subtext">
                         <i class="bi bi-info-circle me-1"></i>
-                        Al guardar, la multa quedará registrada en el historial disciplinario del afiliado.
+                        Si el afiliado tiene una sola unidad, se preselecciona automáticamente.
                     </div>
                 </div>
             </div>
@@ -464,25 +479,136 @@
     </form>
 </div>
 
+<script id="affiliateVehiclesData" type="application/json">
+{{ (affiliate_vehicles_map if affiliate_vehicles_map is defined else {}) | tojson }}
+</script>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    const formEl = document.getElementById('sanctionCreateForm');
     const affSelect = document.getElementById('affiliate_id');
     const dateInput = document.getElementById('sanction_date');
     const statusSelect = document.getElementById('status');
     const fineInput = document.getElementById('fine_amount');
-    const suspInput = document.getElementById('suspension_days');
     const vehSelect = document.getElementById('vehicle_id');
+    const vehCountTag = document.getElementById('vehicleCountTag');
+    const vehHint = document.getElementById('affiliateVehicleHint');
     const reasonInput = document.getElementById('reason');
+    const compHidden = document.getElementById('compliance_status');
+    const btnCumplio = document.getElementById('btnCumplioCrear');
+    const btnNoCumplio = document.getElementById('btnNoCumplioCrear');
 
     const prevAffName = document.getElementById('previewAffiliateName');
     const prevAffCi = document.getElementById('previewAffiliateCi');
+    const prevDate = document.getElementById('previewSanctionDate');
     const prevFine = document.getElementById('previewFinePill');
-    const prevSusp = document.getElementById('previewSuspension');
+    const prevComp = document.getElementById('previewComplianceText');
     const prevVeh = document.getElementById('previewVehicle');
     const prevStatus = document.getElementById('previewStatusBadge');
     const completionBadge = document.getElementById('sanctionCompletionBadge');
 
+    let affiliateVehiclesMap = {};
+    const dataScript = document.getElementById('affiliateVehiclesData');
+    if (dataScript) {
+        try {
+            affiliateVehiclesMap = JSON.parse(dataScript.textContent || '{}');
+        } catch (err) {
+            affiliateVehiclesMap = {};
+        }
+    }
+
     const allControls = document.querySelectorAll('#sanctionCreateForm .form-control-pro, #sanctionCreateForm .form-select-pro');
+
+    function populateAffiliateVehicles(preferredVehicleId = '') {
+        if (!affSelect || !vehSelect) return;
+
+        const affId = affSelect.value;
+        vehSelect.innerHTML = '';
+
+        if (!affId) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Selecciona primero un afiliado...';
+            vehSelect.appendChild(opt);
+            if (vehCountTag) {
+                vehCountTag.textContent = 'Auto';
+                vehCountTag.classList.remove('filled');
+            }
+            if (vehHint) {
+                vehHint.innerHTML = '<i class="bi bi-bus-front text-primary me-1"></i>Al elegir un afiliado aparecerán sus unidades asignadas.';
+            }
+            return;
+        }
+
+        const affVehicles = affiliateVehiclesMap[affId] || [];
+
+        const noneOpt = document.createElement('option');
+        noneOpt.value = '';
+        noneOpt.textContent = affVehicles.length > 0
+            ? 'Ninguno / Sanción personal'
+            : 'Sin vehículos asignados (No aplica)';
+        vehSelect.appendChild(noneOpt);
+
+        affVehicles.forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = String(v.id);
+            opt.dataset.plate = v.plate;
+            opt.textContent = `${v.plate} — ${v.brand} (${v.role})`;
+            vehSelect.appendChild(opt);
+        });
+
+        // Restaurar vehículo previo si existe, o preseleccionar automáticamente si solo tiene 1 auto
+        if (preferredVehicleId && affVehicles.some(v => String(v.id) === String(preferredVehicleId))) {
+            vehSelect.value = String(preferredVehicleId);
+        } else if (affVehicles.length === 1) {
+            vehSelect.value = String(affVehicles[0].id);
+        } else {
+            vehSelect.value = '';
+        }
+
+        if (vehCountTag) {
+            vehCountTag.textContent = affVehicles.length === 1 ? '1 unidad' : `${affVehicles.length} unidades`;
+            vehCountTag.classList.toggle('filled', affVehicles.length > 0);
+        }
+
+        if (vehHint) {
+            if (affVehicles.length === 0) {
+                vehHint.innerHTML = '<i class="bi bi-info-circle text-secondary me-1"></i>Este afiliado no tiene vehículos asignados.';
+            } else if (affVehicles.length === 1) {
+                vehHint.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i>Unidad asignada detectada: <strong>${affVehicles[0].plate}</strong>.`;
+            } else {
+                vehHint.innerHTML = `<i class="bi bi-bus-front-fill text-primary me-1"></i>El afiliado tiene <strong>${affVehicles.length} vehículos</strong>; elige el involucrado.`;
+            }
+        }
+    }
+
+    function syncComplianceButtons() {
+        const currentComp = compHidden ? compHidden.value : '';
+        if (btnCumplio) {
+            const active = currentComp === 'CUMPLIO';
+            btnCumplio.classList.toggle('btn-success', active);
+            btnCumplio.classList.toggle('btn-celeste-ghost', !active);
+        }
+        if (btnNoCumplio) {
+            const active = currentComp === 'NO_CUMPLIO';
+            btnNoCumplio.classList.toggle('btn-danger', active);
+            btnNoCumplio.classList.toggle('btn-celeste-ghost', !active);
+        }
+        if (prevComp) {
+            if (currentComp === 'CUMPLIO') prevComp.textContent = 'Cumplió el día';
+            else if (currentComp === 'NO_CUMPLIO') prevComp.textContent = 'No cumplió el día';
+            else prevComp.textContent = 'Sin marcar';
+        }
+    }
+
+    [btnCumplio, btnNoCumplio].forEach(btn => {
+        if (!btn || !compHidden) return;
+        btn.addEventListener('click', () => {
+            const chosen = btn.dataset.compVal || '';
+            compHidden.value = compHidden.value === chosen ? '' : chosen;
+            syncComplianceButtons();
+        });
+    });
 
     function updateSanctionPreview() {
         if (affSelect && prevAffName && prevAffCi) {
@@ -496,15 +622,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        if (dateInput && prevDate && dateInput.value) {
+            const parts = dateInput.value.split('-');
+            prevDate.textContent = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateInput.value;
+        }
+
         if (fineInput && prevFine) {
             const val = parseFloat(fineInput.value);
             prevFine.textContent = Number.isFinite(val) && val >= 0 ? `Bs ${val.toFixed(2)}` : 'Bs 0.00';
-        }
-
-        if (suspInput && prevSusp) {
-            const days = parseInt(suspInput.value, 10);
-            const safeDays = Number.isFinite(days) && days > 0 ? days : 0;
-            prevSusp.textContent = safeDays === 1 ? '1 día' : `${safeDays} días`;
         }
 
         if (vehSelect && prevVeh) {
@@ -513,21 +638,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (statusSelect && prevStatus) {
-            const st = statusSelect.value || 'ACTIVA';
+            const st = statusSelect.value || 'PENDIENTE';
             prevStatus.textContent = st;
-            if (st === 'PAGADA' || st === 'RESUELTA') {
-                prevStatus.className = 'badge text-bg-success';
-            } else if (st === 'PENDIENTE') {
-                prevStatus.className = 'badge text-bg-warning text-dark';
-            } else {
-                prevStatus.className = 'badge text-bg-danger';
-            }
+            if (st === 'PAGADA') prevStatus.className = 'badge text-bg-success';
+            else if (st === 'ANULADA') prevStatus.className = 'badge text-bg-secondary';
+            else prevStatus.className = 'badge text-bg-danger';
         }
 
         allControls.forEach(ctrl => {
             const hasVal = ctrl.value.trim().length > 0;
             ctrl.classList.toggle('is-filled', hasVal);
-            const tag = ctrl.closest('.col-md-3, .col-md-4, .col-md-6, .col-12')?.querySelector('.field-state-tag');
+            const tag = ctrl.closest('.col-md-3, .col-md-5, .col-md-6, .col-md-7')?.querySelector('.field-state-tag');
             if (tag && !tag.classList.contains('optional')) {
                 tag.classList.toggle('filled', hasVal);
                 tag.textContent = hasVal ? 'Listo' : 'Requerido';
@@ -544,12 +665,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    if (affSelect) {
+        affSelect.addEventListener('change', () => {
+            populateAffiliateVehicles('');
+            updateSanctionPreview();
+        });
+    }
+
     allControls.forEach(ctrl => {
+        if (ctrl === affSelect) return;
         ctrl.addEventListener('input', updateSanctionPreview);
         ctrl.addEventListener('change', updateSanctionPreview);
     });
 
+    const initialVehicle = formEl ? (formEl.dataset.selectedVehicle || '') : '';
+    populateAffiliateVehicles(initialVehicle);
+    syncComplianceButtons();
     updateSanctionPreview();
 });
 </script>
+
+
 {% endblock %}

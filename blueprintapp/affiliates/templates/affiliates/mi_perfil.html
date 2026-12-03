@@ -81,17 +81,39 @@
     }
 </style>
 
-{% set ns = namespace(pend_multas=0, total_multas_bs=0.0, unidades_activas=0) %}
+{% set contrib_list = contributions if contributions is defined and contributions is not none else (affiliate.contributions if affiliate.contributions is defined else []) %}
+{% set ns = namespace(
+    pend_multas=0,
+    total_multas_bs=0.0,
+    unidades_activas=0,
+    aportes_pagados=0,
+    aportes_pendientes=0,
+    total_aportado_bs=0.0,
+    total_aporte_pend_bs=0.0
+) %}
+
 {% for v in vehicles %}
     {% if v.is_active %}
         {% set ns.unidades_activas = ns.unidades_activas + 1 %}
     {% endif %}
 {% endfor %}
+
 {% for s in sanctions %}
     {% set s_monto = (s.fine_amount if s.fine_amount is defined and s.fine_amount is not none else (s.amount if s.amount is defined and s.amount is not none else 0))|float %}
     {% if s.status in ('ACTIVA', 'PENDIENTE') %}
         {% set ns.pend_multas = ns.pend_multas + 1 %}
         {% set ns.total_multas_bs = ns.total_multas_bs + s_monto %}
+    {% endif %}
+{% endfor %}
+
+{% for c in contrib_list %}
+    {% set c_monto = (c.amount or 0)|float %}
+    {% if c.status == 'PAGADO' %}
+        {% set ns.aportes_pagados = ns.aportes_pagados + 1 %}
+        {% set ns.total_aportado_bs = ns.total_aportado_bs + c_monto %}
+    {% elif c.status == 'PENDIENTE' %}
+        {% set ns.aportes_pendientes = ns.aportes_pendientes + 1 %}
+        {% set ns.total_aporte_pend_bs = ns.total_aporte_pend_bs + c_monto %}
     {% endif %}
 {% endfor %}
 
@@ -123,13 +145,14 @@
                         <span class="badge {% if affiliate.is_active %}bg-success{% else %}bg-secondary{% endif %}">
                             {{ 'Activo' if affiliate.is_active else 'Inactivo' }}
                         </span>
-                        {% if ns.pend_multas == 0 %}
+                        {% if ns.pend_multas == 0 and ns.aportes_pendientes == 0 %}
                             <span class="badge bg-light text-success border border-success-subtle fw-semibold">
-                                <i class="bi bi-shield-check me-1"></i>Sin multas pendientes
+                                <i class="bi bi-shield-check me-1"></i>Al día con el sindicato
                             </span>
                         {% else %}
                             <span class="badge bg-warning text-dark fw-semibold">
-                                <i class="bi bi-exclamation-circle me-1"></i>{{ ns.pend_multas }} sanción(es) pendiente(s)
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                {{ ns.pend_multas }} sanción(es) · {{ ns.aportes_pendientes }} aporte(s) pend.
                             </span>
                         {% endif %}
                     </div>
@@ -150,9 +173,9 @@
         </div>
     </div>
 
-    <!-- Tarjetas Resumen Rápido (3 KPIs equilibrados) -->
+    <!-- Tarjetas Resumen Rápido (4 KPIs equilibrados) -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
+        <div class="col-6 col-lg-3">
             <div class="kpi-card-celeste p-3 border-start border-4 border-primary h-100">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="text-muted small fw-semibold">Mis Vehículos</span>
@@ -163,7 +186,23 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card-celeste p-3 border-start border-4 border-success h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-muted small fw-semibold">Aportes Pagados</span>
+                    <i class="bi bi-wallet2 text-success fs-5"></i>
+                </div>
+                <div class="fs-3 fw-bold text-success">Bs {{ "%.2f"|format(ns.total_aportado_bs) }}</div>
+                <div class="small text-muted">
+                    {{ ns.aportes_pagados }} cuota(s) pagada(s)
+                    {% if ns.total_aporte_pend_bs > 0 %}
+                        · <span class="text-warning-emphasis fw-semibold">Bs {{ "%.2f"|format(ns.total_aporte_pend_bs) }} pend.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
             <div class="kpi-card-celeste p-3 border-start border-4 border-warning h-100">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="text-muted small fw-semibold">Sanciones Registradas</span>
@@ -172,7 +211,7 @@
                 <div class="fs-3 fw-bold text-warning">{{ sanctions|length }}</div>
                 <div class="small text-muted">
                     {% if ns.pend_multas > 0 %}
-                        <span class="text-danger fw-semibold">{{ ns.pend_multas }} activa(s) / pendiente(s)</span>
+                        <span class="text-danger fw-semibold">{{ ns.pend_multas }} pendiente(s)</span>
                     {% else %}
                         Historial disciplinario limpio
                     {% endif %}
@@ -180,7 +219,7 @@
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-6 col-lg-3">
             <div class="kpi-card-celeste p-3 border-start border-4 border-danger h-100">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="text-muted small fw-semibold">Multas por Pagar</span>
@@ -198,8 +237,8 @@
         </div>
     </div>
 
-    <!-- Unidades y Sanciones lado a lado -->
-    <div class="row g-4">
+    <!-- Fila 1: Unidades y Sanciones -->
+    <div class="row g-4 mb-4">
         <div class="col-lg-5">
             <div class="panel-card-celeste h-100">
                 <div class="panel-header-celeste fw-bold py-3 px-4 d-flex justify-content-between align-items-center">
@@ -257,7 +296,7 @@
                         <table class="table table-hover table-sind align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th class="ps-3">Fecha</th>
+                                    <th class="ps-3">Día</th>
                                     <th>Motivo</th>
                                     <th>Multa</th>
                                     <th class="pe-3 text-end">Estado</th>
@@ -300,6 +339,84 @@
                                     <td colspan="4" class="text-center py-5 text-muted">
                                         <i class="bi bi-shield-check fs-2 d-block mb-2 text-primary opacity-50"></i>
                                         Sin sanciones registradas a tu nombre.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 2: Mis Aportes y Cuotas Sindicales -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="panel-card-celeste">
+                <div class="panel-header-celeste fw-bold py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span><i class="bi bi-wallet2 me-2"></i>Mis Aportes y Cuotas Sindicales</span>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            Total aportado: Bs {{ "%.2f"|format(ns.total_aportado_bs) }}
+                        </span>
+                        {% if ns.total_aporte_pend_bs > 0 %}
+                        <span class="badge text-bg-warning text-dark">
+                            Por pagar: Bs {{ "%.2f"|format(ns.total_aporte_pend_bs) }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="bg-white">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sind align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">Periodo</th>
+                                    <th>Concepto</th>
+                                    <th>N° Recibo</th>
+                                    <th>Fecha de Pago</th>
+                                    <th>Monto</th>
+                                    <th class="pe-3 text-end">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in contrib_list %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <span class="badge bg-info-subtle text-dark border border-info fw-bold">{{ c.period }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ c.concept }}</div>
+                                    </td>
+                                    <td class="text-muted small fw-semibold">
+                                        {% if c.receipt_number is defined and c.receipt_number %}
+                                            N° {{ c.receipt_number }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-muted small text-nowrap">
+                                        {{ c.payment_date.strftime('%d/%m/%Y') if c.payment_date is defined and c.payment_date else '—' }}
+                                    </td>
+                                    <td class="fw-bold text-primary text-nowrap">
+                                        Bs {{ "%.2f"|format(c.amount or 0) }}
+                                    </td>
+                                    <td class="pe-3 text-end">
+                                        {% if c.status == 'PAGADO' %}
+                                            <span class="badge rounded-pill text-bg-success">PAGADO</span>
+                                        {% elif c.status == 'PENDIENTE' %}
+                                            <span class="badge rounded-pill text-bg-warning text-dark">PENDIENTE</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill text-bg-secondary">{{ c.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="bi bi-wallet2 fs-2 d-block mb-2 text-primary opacity-50"></i>
+                                        Aún no tienes aportes sindicales registrados.
                                     </td>
                                 </tr>
                                 {% endfor %}

@@ -235,7 +235,7 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="kpi-card-celeste kpi-accent-danger p-3">
-            <div class="text-secondary small fw-semibold">Sanciones Activas / Pend.</div>
+            <div class="text-secondary small fw-semibold">Sanciones Pendientes</div>
             <div class="fs-3 fw-bold text-danger">{{ counts.pendientes }}</div>
         </div>
     </div>
@@ -247,7 +247,7 @@
     </div>
     <div class="col-6 col-md-3">
         <div class="kpi-card-celeste kpi-accent-emerald p-3">
-            <div class="text-secondary small fw-semibold">Multas Cobradas</div>
+            <div class="text-secondary small fw-semibold">Multas Pagadas</div>
             <div class="fs-4 fw-bold text-success">Bs {{ "%.2f"|format(counts.monto_cobrado) }}</div>
         </div>
     </div>
@@ -281,10 +281,8 @@
             <div class="col-sm-6 col-md-3">
                 <select id="sanctionsStatusSelect" name="estado" class="form-select form-select-sm form-select-pro">
                     <option value="">Todos los estados</option>
-                    <option value="ACTIVA" {% if estado == 'ACTIVA' %}selected{% endif %}>Activa</option>
                     <option value="PENDIENTE" {% if estado == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
                     <option value="PAGADA" {% if estado == 'PAGADA' %}selected{% endif %}>Pagada</option>
-                    <option value="RESUELTA" {% if estado == 'RESUELTA' %}selected{% endif %}>Resuelta</option>
                     <option value="ANULADA" {% if estado == 'ANULADA' %}selected{% endif %}>Anulada</option>
                 </select>
             </div>
@@ -315,7 +313,7 @@
                 <tr>
                     <th>Afiliado</th>
                     <th>Motivo</th>
-                    <th>Fecha</th>
+                    <th>Día de Sanción</th>
                     <th>Multa</th>
                     <th>Suspensión</th>
                     <th>Estado</th>
@@ -346,17 +344,17 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if s.status in ('PAGADA', 'RESUELTA') %}
-                            <span class="badge rounded-pill text-bg-success">{{ s.status }}</span>
-                        {% elif s.status in ('ACTIVA', 'PENDIENTE') %}
-                            <span class="badge rounded-pill text-bg-danger">{{ s.status }}</span>
+                        {% if s.status == 'PAGADA' %}
+                            <span class="badge rounded-pill text-bg-success">PAGADA</span>
+                        {% elif s.status == 'PENDIENTE' %}
+                            <span class="badge rounded-pill text-bg-danger">PENDIENTE</span>
                         {% else %}
-                            <span class="badge rounded-pill text-bg-secondary">{{ s.status }}</span>
+                            <span class="badge rounded-pill text-bg-secondary">ANULADA</span>
                         {% endif %}
                     </td>
                     <td class="text-end">
                         <div class="d-inline-flex align-items-center gap-1">
-                            {% if s.status in ('ACTIVA', 'PENDIENTE') %}
+                            {% if s.status == 'PENDIENTE' %}
                             <form
                                 method="POST"
                                 action="{{ url_for('bp_sanctions.marcar_pagado', sanction_id=s.id) }}"
@@ -373,15 +371,15 @@
                             </form>
                             {% endif %}
 
+                            {% if s.status != 'ANULADA' %}
                             <a
                                 href="{{ url_for('bp_sanctions.editar', sanction_id=s.id) }}"
                                 class="btn btn-sm btn-outline-primary"
-                                title="Editar sanción"
+                                title="Editar concepto y día de sanción"
                             >
                                 <i class="bi bi-pencil-square"></i>
                             </a>
 
-                            {% if s.status != 'ANULADA' %}
                             <form
                                 method="POST"
                                 action="{{ url_for('bp_sanctions.anular', sanction_id=s.id) }}"
@@ -396,6 +394,7 @@
                                 </button>
                             </form>
                             {% endif %}
+
                             <a
                                 href="{{ url_for('bp_sanctions.recibo', sanction_id=s.id) }}"
                                 target="_blank"
@@ -424,6 +423,7 @@
         </table>
     </div>
 </div>
+
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {

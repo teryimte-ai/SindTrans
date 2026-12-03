@@ -1,169 +1,461 @@
 {% extends 'base.html' %}
 
-{% block title %}SINDTRANS | Editar Aporte{% endblock %}
+{% block title %}SINDTRANS | Editar Concepto de Aporte #{{ contribution.id }}{% endblock %}
 
 {% block content %}
 <style>
-    body, .main-column, main {
+    :root {
+        --ap-edit-navy: #0f172a;
+        --ap-edit-blue-deep: #172554;
+        --ap-edit-blue-dark: #1e3a8a;
+        --ap-edit-blue-mid: #2563eb;
+        --ap-edit-emerald-dark: #064e3b;
+        --ap-edit-emerald-mid: #059669;
+        --ap-edit-emerald-bright: #10b981;
+        --ap-edit-celeste-bg: #bae6fd;
+        --ap-edit-celeste-soft: #e0f2fe;
+        --ap-edit-celeste-tint: #eff6ff;
+        --ap-edit-celeste-border: #38bdf8;
+    }
+
+    body, .main-column, main, .content-wrapper {
         background-color: #dbeafe !important;
-        background-image: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
-        color: #0f172a !important;
+        background-image:
+            radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.14) 0%, transparent 38%),
+            radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.16) 0%, transparent 42%),
+            linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%) !important;
+        color: var(--ap-edit-navy) !important;
+    }
+
+    .ap-breadcrumb-link {
+        color: #1e3a8a;
+        font-weight: 600;
+    }
+
+    .ap-breadcrumb-active {
+        color: #0f172a;
     }
 
     .celeste-form-panel {
-        background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-        border: 1.5px solid #93c5fd;
-        border-radius: 16px;
+        background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 2px solid #10b981;
+        border-radius: 18px;
         overflow: hidden;
-        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.14);
+        box-shadow: 0 14px 32px rgba(6, 78, 59, 0.18);
     }
 
     .celeste-form-header {
-        background: linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #0284c7 100%);
-        color: #ffffff;
-        padding: 1.15rem 1.5rem;
+        background: linear-gradient(90deg, #064e3b 0%, #047857 42%, #1d4ed8 100%);
+        border-bottom: 2px solid #34d399;
+        color: #ecfdf5;
+        padding: 1.2rem 1.5rem;
     }
 
-    .celeste-form-panel .form-label {
-        color: #1e3a8a;
-        font-weight: 700;
+    .header-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(209, 250, 229, 0.18);
+        border: 1px solid rgba(110, 231, 183, 0.5);
+        color: #ecfdf5;
+    }
+
+    .header-subtext {
+        color: #d1fae5;
+    }
+
+    .header-badge-edit {
+        background: rgba(209, 250, 229, 0.22);
+        color: #ecfdf5;
+        border: 1px solid rgba(110, 231, 183, 0.55);
+    }
+
+    .fields-zone-box {
+        background-color: rgba(224, 242, 254, 0.72);
+        border: 1.5px solid #7dd3fc;
+        border-radius: 14px;
+        padding: 1.25rem;
+    }
+
+    .fields-zone-banner {
+        background-color: #d1fae5;
+        border: 1.5px solid #34d399;
+        color: #064e3b;
+        border-radius: 10px;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .form-label-pro {
+        color: #064e3b;
         font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.38rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
     }
 
-    .celeste-form-panel .form-control,
-    .celeste-form-panel .form-select,
-    .celeste-form-panel .input-group-text {
-        background-color: #f8fafc;
+    .editable-tag {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #047857;
+        background-color: #d1fae5;
+        border: 1px solid #6ee7b7;
+        padding: 0.08rem 0.48rem;
+        border-radius: 999px;
+        transition: all 0.18s ease;
+    }
+
+    .editable-tag.locked {
+        color: #1e3a8a;
+        background-color: #dbeafe;
         border-color: #93c5fd;
+    }
+
+    .editable-tag.modified {
+        background-color: #fef3c7;
+        color: #92400e;
+        border-color: #f59e0b;
+    }
+
+    .form-control-pro {
+        background-color: #eff6ff !important;
+        border: 2px solid #38bdf8 !important;
+        border-radius: 10px !important;
+        color: #0f172a !important;
+        font-weight: 500;
+        padding: 0.62rem 0.88rem;
+        font-size: 0.92rem;
+        box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .form-control-pro:hover:not([readonly]) {
+        background-color: #e0f2fe !important;
+        border-color: #059669 !important;
+    }
+
+    .form-control-pro[readonly] {
+        background-color: #dbeafe !important;
+        border-color: #93c5fd !important;
+        color: #1e3a8a !important;
+        cursor: not-allowed;
+    }
+
+    .form-control-pro:focus:not([readonly]) {
+        background-color: #e0f2fe !important;
+        border-color: #059669 !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24) !important;
+        outline: none;
+    }
+
+    .form-control-pro.is-modified {
+        border-color: #d97706 !important;
+        background-color: #fefce8 !important;
+    }
+
+    .input-group-text-pro {
+        background-color: #bae6fd !important;
+        border: 2px solid #38bdf8 !important;
+        border-right: none !important;
+        color: #064e3b !important;
+        font-weight: 700;
+        border-radius: 10px 0 0 10px !important;
+    }
+
+    .input-group .form-control-pro {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .locked-info-box {
+        background-color: #dbeafe;
+        border: 1.5px solid #7dd3fc;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
         color: #0f172a;
     }
+
+    .receipt-preview-card {
+        background: linear-gradient(155deg, #064e3b 0%, #047857 48%, #1d4ed8 100%);
+        border: 2px solid #34d399;
+        border-radius: 14px;
+        color: #ecfdf5;
+        padding: 1.25rem;
+        box-shadow: 0 10px 24px rgba(6, 78, 59, 0.22);
+    }
+
+    .receipt-box {
+        background-color: rgba(15, 23, 42, 0.34);
+        border: 1px solid rgba(110, 231, 183, 0.42);
+        border-radius: 12px;
+        padding: 0.9rem;
+    }
+
+    .amount-pill-gold {
+        background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
+        color: #0f172a;
+        font-weight: 800;
+        border: 1px solid #fde68a;
+    }
+
+    .btn-emerald-pro {
+        background: linear-gradient(135deg, #10b981, #047857);
+        border: 1.5px solid #6ee7b7;
+        border-radius: 10px;
+        color: #ecfdf5;
+        box-shadow: 0 8px 18px rgba(5, 150, 105, 0.32);
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-emerald-pro:hover {
+        filter: brightness(1.07);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .btn-celeste-ghost {
+        background-color: #eff6ff;
+        border: 1.5px solid #38bdf8;
+        border-radius: 10px;
+        color: #1e3a8a;
+    }
+
+    .btn-celeste-ghost:hover {
+        background-color: #bae6fd;
+        color: #0f172a;
+    }
+
+    .form-footer-bar {
+        border-top: 1.5px solid #7dd3fc !important;
+    }
 </style>
+
+{% set aff_display = (contribution.affiliate.internal_number ~ ' — ' ~ contribution.affiliate.name) if contribution.affiliate else ('Afiliado #' ~ contribution.affiliate_id) %}
+{% set receipt_display = contribution.receipt_number if contribution.receipt_number is defined and contribution.receipt_number else '%03d'|format(contribution.id) %}
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0 small">
-            <li class="breadcrumb-item"><a href="{{ url_for('bp_core.dashboard') }}">Panel</a></li>
-            <li class="breadcrumb-item"><a href="{{ url_for('bp_contributions.listar') }}">Aportes</a></li>
-            <li class="breadcrumb-item active fw-semibold">Editar Aporte #{{ contribution.id }}</li>
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('bp_core.dashboard') }}" class="text-decoration-none ap-breadcrumb-link">Panel</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('bp_contributions.listar') }}" class="text-decoration-none ap-breadcrumb-link">Aportes</a>
+            </li>
+            <li class="breadcrumb-item active fw-semibold ap-breadcrumb-active">Editar Concepto #{{ contribution.id }}</li>
         </ol>
     </nav>
-    <a href="{{ url_for('bp_contributions.listar') }}" class="btn btn-outline-primary btn-sm px-3">
+    <a href="{{ url_for('bp_contributions.listar') }}" class="btn btn-celeste-ghost btn-sm px-3 fw-semibold">
         <i class="bi bi-arrow-left me-1"></i>Volver a aportes
     </a>
 </div>
 
 <div class="celeste-form-panel">
-    <div class="celeste-form-header d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-pencil-square fs-4"></i>
+    <div class="celeste-form-header d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center header-icon-box">
+                <i class="bi bi-pencil-square fs-4"></i>
+            </div>
             <div>
-                <h2 class="h5 fw-bold mb-0">Actualizar Aporte #{{ contribution.id }}</h2>
-                <small class="opacity-75">{{ contribution.concept }} · Periodo {{ contribution.period }}</small>
+                <h2 class="h5 fw-bold mb-0 text-white">Editar Concepto de Aporte #{{ contribution.id }}</h2>
+                <small class="header-subtext">{{ aff_display }} · Periodo {{ contribution.period }}</small>
             </div>
         </div>
-        <span class="badge bg-light text-primary fw-bold px-3 py-2">EDITAR</span>
+        <span class="badge rounded-pill fw-bold px-3 py-2 header-badge-edit">SOLO CONCEPTO</span>
     </div>
 
-    <form method="POST" action="{{ url_for('bp_contributions.editar', contribution_id=contribution.id) }}" class="p-4">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="affiliate_id" class="form-label">Afiliado <span class="text-danger">*</span></label>
-                <select class="form-select" id="affiliate_id" name="affiliate_id" required>
-                    {% for aff in affiliates %}
-                    <option value="{{ aff.id }}" {% if contribution.affiliate_id == aff.id %}selected{% endif %}>
-                        {{ aff.internal_number }} — {{ aff.name }} ({{ aff.document_id }})
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
+    <form method="POST" action="{{ url_for('bp_contributions.editar', contribution_id=contribution.id) }}" id="contributionConceptForm" class="p-4">
+        <div class="row g-4">
+            <!-- Columna Principal -->
+            <div class="col-lg-8">
+                <div class="fields-zone-box">
+                    <div class="fields-zone-banner mb-3 d-flex align-items-center justify-content-between gap-2">
+                        <span>
+                            <i class="bi bi-lock-fill me-1"></i>
+                            El estado del aporte está protegido y no se modifica aquí; solo puedes editar el <strong>concepto</strong>.
+                        </span>
+                        <span id="conceptModifiedBadge" class="badge bg-success-subtle text-success border border-success-subtle">
+                            Sin cambios
+                        </span>
+                    </div>
 
-            <div class="col-md-3">
-                <label for="period" class="form-label">Periodo <span class="text-danger">*</span></label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="period"
-                    name="period"
-                    value="{{ contribution.period }}"
-                    required
-                >
-            </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="concept" class="form-label-pro">
+                                <span>Concepto del aporte <span class="text-danger">*</span></span>
+                                <span id="conceptTag" class="editable-tag">Editable</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text input-group-text-pro"><i class="bi bi-tag-fill"></i></span>
+                                <input
+                                    type="text"
+                                    class="form-control form-control-pro fw-semibold"
+                                    id="concept"
+                                    name="concept"
+                                    value="{{ contribution.concept }}"
+                                    required
+                                    autofocus
+                                >
+                            </div>
+                        </div>
 
-            <div class="col-md-3">
-                <label for="amount" class="form-label">Monto (Bs) <span class="text-danger">*</span></label>
-                <div class="input-group">
-                    <span class="input-group-text fw-bold text-primary">Bs</span>
-                    <input
-                        type="number"
-                        step="0.50"
-                        min="0.50"
-                        class="form-control"
-                        id="amount"
-                        name="amount"
-                        value="{{ '%.2f'|format(contribution.amount) }}"
-                        required
-                    >
+                        <div class="col-md-6">
+                            <label class="form-label-pro">
+                                <span>Afiliado</span>
+                                <span class="editable-tag locked">Fijo</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro"
+                                value="{{ aff_display }}"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label-pro">
+                                <span>Periodo</span>
+                                <span class="editable-tag locked">Fijo</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro"
+                                value="{{ contribution.period }}"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label-pro">
+                                <span>Monto (Bs)</span>
+                                <span class="editable-tag locked">Fijo</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control form-control-pro fw-bold"
+                                value="Bs {{ '%.2f'|format(contribution.amount) }}"
+                                readonly
+                                tabindex="-1"
+                            >
+                        </div>
+
+                        <div class="col-12">
+                            <div class="locked-info-box d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                                <div>
+                                    <i class="bi bi-shield-lock-fill text-primary me-1"></i>
+                                    <strong>Estado actual del aporte:</strong>
+                                    {% if contribution.status == 'PAGADO' %}
+                                        <span class="badge rounded-pill text-bg-success ms-1">PAGADO</span>
+                                    {% elif contribution.status == 'PENDIENTE' %}
+                                        <span class="badge rounded-pill text-bg-warning text-dark ms-1">PENDIENTE</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill text-bg-secondary ms-1">{{ contribution.status }}</span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-secondary">
+                                    Recibo N° <strong>{{ receipt_display }}</strong>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <label for="concept" class="form-label">Concepto <span class="text-danger">*</span></label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="concept"
-                    name="concept"
-                    value="{{ contribution.concept }}"
-                    required
-                >
-            </div>
+            <!-- Columna Lateral: Vista Previa del Comprobante -->
+            <div class="col-lg-4">
+                <div class="receipt-preview-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge rounded-pill px-3 py-1 header-badge-edit">
+                                <i class="bi bi-receipt me-1"></i>Comprobante
+                            </span>
+                            <span class="small fw-bold text-warning">Recibo N° {{ receipt_display }}</span>
+                        </div>
 
-            <div class="col-md-3">
-                <label for="status" class="form-label">Estado</label>
-                <select class="form-select" id="status" name="status">
-                    <option value="PENDIENTE" {% if contribution.status == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
-                    <option value="PAGADO" {% if contribution.status == 'PAGADO' %}selected{% endif %}>Pagado</option>
-                    <option value="ANULADO" {% if contribution.status == 'ANULADO' %}selected{% endif %}>Anulado</option>
-                </select>
-            </div>
+                        <div class="receipt-box mb-3">
+                            <div class="small header-subtext mb-1">Afiliado aportante</div>
+                            <div class="fw-bold text-white">{{ aff_display }}</div>
+                            <div class="small header-subtext mt-1">
+                                CI: {{ contribution.affiliate.document_id if contribution.affiliate and contribution.affiliate.document_id else '—' }}
+                            </div>
+                        </div>
 
-            <div class="col-md-3">
-                <label for="receipt_number" class="form-label-pro">
-                    <span>N° de Recibo</span>
-                    <span class="field-state-tag optional">Automático</span>
-                </label>
-                <div class="input-group">
-                    <span class="input-group-text input-group-text-pro">N°</span>
-                    <input
-                        type="text"
-                        class="form-control form-control-pro fw-bold bg-light text-primary"
-                        id="receipt_number"
-                        name="receipt_number"
-                        value="{{ default_receipt_number if default_receipt_number is defined else '001' }}"
-                        readonly
-                        tabindex="-1"
-                    >
+                        <div class="receipt-box">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="small header-subtext">Importe:</span>
+                                <span class="badge rounded-pill px-3 py-1 amount-pill-gold">
+                                    Bs {{ '%.2f'|format(contribution.amount) }}
+                                </span>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between small header-subtext mb-1">
+                                <span>Periodo:</span>
+                                <strong class="text-white">{{ contribution.period }}</strong>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between small header-subtext">
+                                <span>Concepto:</span>
+                                <strong id="previewConcept" class="text-white text-end">{{ contribution.concept }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-2 small d-flex align-items-center justify-content-between header-subtext">
+                        <span>Estado (no editable aquí):</span>
+                        {% if contribution.status == 'PAGADO' %}
+                            <span class="badge text-bg-success">PAGADO</span>
+                        {% elif contribution.status == 'PENDIENTE' %}
+                            <span class="badge text-bg-warning text-dark">PENDIENTE</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">{{ contribution.status }}</span>
+                        {% endif %}
+                    </div>
                 </div>
-            </div>
-
-            <div class="col-md-4">
-                <label for="payment_date" class="form-label">Fecha de pago</label>
-                <input
-                    type="date"
-                    class="form-control"
-                    id="payment_date"
-                    name="payment_date"
-                    value="{{ contribution.payment_date.strftime('%Y-%m-%d') if contribution.payment_date is defined and contribution.payment_date else '' }}"
-                >
             </div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mt-4 pt-3" style="border-top: 1px solid #93c5fd;">
-            <a href="{{ url_for('bp_contributions.listar') }}" class="btn btn-light border px-4">Cancelar</a>
-            <button type="submit" class="btn btn-primary-pro px-4 fw-semibold shadow-sm">
-                <i class="bi bi-check-circle-fill me-1"></i>Guardar Cambios
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 form-footer-bar">
+            <a href="{{ url_for('bp_contributions.listar') }}" class="btn btn-celeste-ghost px-4 fw-semibold">Cancelar</a>
+            <button type="submit" class="btn btn-emerald-pro px-4 fw-bold">
+                <i class="bi bi-check-circle-fill me-1"></i>Guardar Concepto
             </button>
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const conceptInput = document.getElementById('concept');
+    const previewConcept = document.getElementById('previewConcept');
+    const conceptTag = document.getElementById('conceptTag');
+    const modifiedBadge = document.getElementById('conceptModifiedBadge');
+
+    if (conceptInput) {
+        const initialConcept = conceptInput.value;
+
+        const syncConcept = () => {
+            const currentVal = conceptInput.value;
+            const changed = currentVal !== initialConcept;
+
+            conceptInput.classList.toggle('is-modified', changed);
+            if (conceptTag) {
+                conceptTag.classList.toggle('modified', changed);
+                conceptTag.textContent = changed ? 'Modificado' : 'Editable';
+            }
+            if (modifiedBadge) {
+                modifiedBadge.textContent = changed ? '1 cambio' : 'Sin cambios';
+            }
+            if (previewConcept) {
+                previewConcept.textContent = currentVal.trim() || 'Sin concepto';
+            }
+        };
+
+        conceptInput.addEventListener('input', syncConcept);
+        syncConcept();
+    }
+});
+</script>
 {% endblock %}
