@@ -313,22 +313,21 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label for="internal_number" class="form-label-pro">
-                            Número interno <span class="text-danger">*</span>
+                            Número interno <span class="badge bg-primary-subtle text-primary ms-1">Automático</span>
                         </label>
-                        <div class="input-group">
-                            <span class="input-group-text input-group-text-pro"><i class="bi bi-hash"></i></span>
-                            <input
-                                type="text"
-                                class="form-control form-control-pro text-uppercase"
-                                id="internal_number"
-                                name="internal_number"
-                                placeholder="Ej. INT-001"
-                                value="{{ form_data.get('internal_number', '') }}"
-                                required
-                                autofocus
-                            >
-                        </div>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-pro"><i class="bi bi-hash"></i></span>
+                        <input
+                            type="text"
+                            class="form-control form-control-pro fw-bold bg-light text-primary"
+                            id="internal_number"
+                            name="internal_number"
+                            value="{{ default_internal_number if default_internal_number is defined else 'INT-001' }}"
+                            readonly
+                            tabindex="-1"
+                        >
                     </div>
+                </div>
 
                     <div class="col-md-4">
                         <label for="document_id" class="form-label-pro">
