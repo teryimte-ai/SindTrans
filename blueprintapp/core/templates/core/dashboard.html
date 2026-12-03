@@ -245,7 +245,7 @@
                 <i class="bi bi-file-earmark-text me-1"></i>Hojas de Ruta
             </a>
             <a href="{{ url_for('bp_routes.grupos') }}" class="btn btn-outline-light fw-semibold px-3 py-2 rounded-3">
-                <i class="bi bi-collection me-1"></i>Grupos (A–Z)
+                <i class="bi bi-collection me-1"></i>Grupos
             </a>
             <a href="{{ url_for('bp_routes.listar') }}" class="btn btn-primary fw-semibold px-3 py-2 rounded-3 border border-info-subtle">
                 <i class="bi bi-signpost-split me-1"></i>Rutas
@@ -435,38 +435,42 @@
                     value="{{ stats.search_q }}"
                 >
             </div>
+<div class="p-3">
+    {% if stats.expiring_docs %}
+        
 
-            <div class="p-3">
-                {% if stats.expiring_docs %}
-                    <div class="d-flex flex-column gap-2" id="expiringDocsList">
-                        {% for doc in stats.expiring_docs %}
-                        <div
-                            class="dash-sub-surface p-3 d-flex align-items-center justify-content-between gap-2 doc-item"
-                            data-urgent="{{ '1' if doc.urgent else '0' }}"
-                            data-search="{{ (doc.code ~ ' ' ~ doc.plate ~ ' ' ~ doc.doc_type ~ ' ' ~ doc.due_label) | lower }}"
-                        >
-                            <div>
-                                <div class="fw-bold kpi-value-navy">
-                                    {{ doc.doc_type }} · <span class="kpi-label">{{ doc.plate }}</span>
-                                </div>
-                                <small class="kpi-meta">Ref: {{ doc.code }} · {{ doc.due_label }}</small>
-                            </div>
-                            <span class="badge rounded-pill px-3 py-2 fw-bold {% if doc.urgent %}doc-badge-urgent{% else %}doc-badge-normal{% endif %}">
-                                {{ doc.days_badge }}
-                            </span>
-                        </div>
-                        {% endfor %}
+        <div class="d-flex flex-column gap-2" id="expiringDocsList" style="max-height: 340px; overflow-y: auto;">
+            {% for doc in stats.expiring_docs %}
+            <div
+                class="dash-sub-surface p-3 d-flex align-items-center justify-content-between gap-2 doc-item"
+                data-urgent="{{ '1' if doc.urgent else '0' }}"
+                data-search="{{ (doc.code ~ ' ' ~ (doc.owner_name or '') ~ ' ' ~ doc.plate ~ ' ' ~ doc.doc_type ~ ' ' ~ doc.due_label) | lower }}"
+            >
+                <div>
+                    <div class="fw-bold kpi-value-navy">
+                        {{ doc.doc_type }} · <span class="kpi-label">{{ doc.plate }}</span>
                     </div>
-                    <div id="docFilterEmpty" class="text-center py-3 small d-none kpi-meta">
-                        Ningún documento coincide con el filtro actual.
-                    </div>
-                {% else %}
-                    <div class="text-center py-4 small kpi-meta">
-                        <i class="bi bi-check-circle-fill me-1 kpi-value-emerald"></i>
-                        Sin documentos próximos a vencer en los siguientes 30 días.
-                    </div>
-                {% endif %}
+                    <small class="kpi-meta">
+                        Ref: {{ doc.code }}{% if doc.owner_name %} ({{ doc.owner_name }}){% endif %} · {{ doc.due_label }}
+                    </small>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 fw-bold {% if doc.urgent %}doc-badge-urgent{% else %}doc-badge-normal{% endif %}">
+                    {{ doc.days_badge }}
+                </span>
             </div>
+            {% endfor %}
+        </div>
+
+        <div id="docFilterEmpty" class="text-center py-3 small d-none kpi-meta">
+            Ningún documento coincide con el filtro actual.
+        </div>
+    {% else %}
+        <div class="text-center py-4 small kpi-meta">
+            <i class="bi bi-check-circle-fill me-1 kpi-value-emerald"></i>
+            Sin documentos próximos a vencer en los siguientes 30 días.
+        </div>
+    {% endif %}
+</div>
         </div>
     </div>
 
@@ -510,6 +514,48 @@
 </div>
 
 <script>
+
+document.addEventListener('DOMContentLoaded', function () {
+    const docInput = document.getElementById('docSearchInput');
+    const globalInput = document.querySelector('input[name="q"]');
+    const docItems = Array.from(document.querySelectorAll('#expiringDocsList .doc-item'));
+    const emptyMsg = document.getElementById('docFilterEmpty');
+
+    if (!docItems.length) return;
+
+    function filterDocs(rawTerm) {
+        const term = (rawTerm || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        docItems.forEach((item) => {
+            const haystack = item.dataset.search || '';
+            const matches = !term || haystack.includes(term);
+            item.classList.toggle('d-none', !matches);
+            if (matches) visibleCount++;
+        });
+
+        if (emptyMsg) {
+            emptyMsg.classList.toggle('d-none', visibleCount > 0);
+        }
+    }
+
+    if (docInput) {
+        docInput.addEventListener('input', function () {
+            filterDocs(this.value);
+        });
+    }
+
+    if (globalInput) {
+        globalInput.addEventListener('input', function () {
+            if (docInput) docInput.value = this.value;
+            filterDocs(this.value);
+        });
+        if (globalInput.value.trim()) {
+            filterDocs(globalInput.value);
+        }
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     const progressBar = document.getElementById('recaudacionProgressBar');
     if (progressBar) {

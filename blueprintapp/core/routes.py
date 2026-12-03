@@ -160,15 +160,17 @@ def dashboard():
     )
     pending_affiliates_count = max(total_affiliates - paid_affiliates_count, 0)
 
-    # Documentos por vencer en próximos 30 días (SOAT e inspección)
+   # Documentos por vencer en próximos 30 días (SOAT e inspección)
     expiring_docs = []
     vehicles = Vehicle.query.filter_by(is_active=True).all()
     for v in vehicles:
         owner_ref = v.owner.internal_number if v.owner and v.owner.internal_number else f"VEH-{v.id}"
+        owner_name = v.owner.name if v.owner and v.owner.name else ''
         if v.soat_expiration and v.soat_expiration <= soon_limit:
             days_left = (v.soat_expiration - today).days
             expiring_docs.append({
                 'code': owner_ref,
+                'owner_name': owner_name,
                 'plate': v.plate,
                 'doc_type': 'SOAT',
                 'due_label': f"Vence {v.soat_expiration.strftime('%d %b')}" if days_left >= 0 else 'Vencido',
@@ -180,6 +182,7 @@ def dashboard():
             days_left = (v.inspection_expiration - today).days
             expiring_docs.append({
                 'code': owner_ref,
+                'owner_name': owner_name,
                 'plate': v.plate,
                 'doc_type': 'Inspección',
                 'due_label': f"Vence {v.inspection_expiration.strftime('%d %b')}" if days_left >= 0 else 'Vencido',
@@ -281,11 +284,11 @@ def dashboard():
         'pending_affiliates_count': pending_affiliates_count,
         'pending_alerts': pending_alerts,
         'period_label': today.strftime('%B %Y').capitalize(),
-        'expiring_docs': expiring_docs[:4],
-        'expiring_docs_total': len(expiring_docs),
         'recent_activities': recent_activities,
         'routes_operation': routes_operation,
         'search_q': request.args.get('q', '').strip(),
+        'expiring_docs': expiring_docs,
+        'expiring_docs_total': len(expiring_docs),
     }
 
     return render_template('core/dashboard.html', stats=stats, sidebar_badges=sidebar_badges)

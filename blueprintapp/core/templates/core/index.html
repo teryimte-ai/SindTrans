@@ -350,18 +350,12 @@
 {% set ns = namespace(
     has_controller_board = (board_rows is defined and board_rows),
     has_controller_days = (board_days is defined and board_days),
-    has_controller_routes = (active_routes is defined and active_routes)
+    has_controller_routes = (active_routes is defined and active_routes),
+    has_controller_groups = (active_groups is defined and active_groups)
 ) %}
 
-{% if not ns.has_controller_routes %}
-    {% from 'blueprintapp.routes_manager.models' import Route, RouteGroup, DailyRouteGroupAssignment %}
-    {% set db_routes = Route.query.filter_by(is_active=True).order_by(Route.name.asc()).all() %}
-    {% set db_groups = RouteGroup.query.filter_by(is_active=True).order_by(RouteGroup.name.asc()).all() %}
-{% else %}
-    {% set db_routes = active_routes %}
-    {% set db_groups = [] %}
-{% endif %}
-
+{% set db_routes = active_routes if ns.has_controller_routes else [] %}
+{% set db_groups = active_groups if ns.has_controller_groups else [] %}
 {% set mon_sat_labels = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] %}
 
 <!-- Hero Principal -->
@@ -471,6 +465,51 @@
     </div>
 </section>
 
+
+
+<!-- Tarifario Oficial de Rutas -->
+<section id="tarifario" class="py-4 reveal-on-scroll">
+    <div class="container">
+        <div class="celeste-section-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h3 class="h5 fw-bold mb-1" style="color: #1e3a8a;">
+                        <i class="bi bi-signpost-split-fill me-2"></i>Rutas Activas y Tarifario Oficial
+                    </h3>
+                    <p class="small mb-0" style="color: #334155;">Recorridos vigentes y pasaje establecido para el usuario.</p>
+                </div>
+                <span class="badge rounded-pill px-3 py-2" style="background-color: #1d4ed8; color: #eff6ff;">
+                    {{ db_routes|length }} ruta(s) activa(s)
+                </span>
+            </div>
+
+            <div class="row g-3" id="routesTariffGrid">
+                {% for r in db_routes %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="celeste-inner-surface p-3 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <span class="fw-bold" style="color: #1d4ed8;">{{ r.name }}</span>
+                                <span class="badge" style="background-color: #0284c7; color: #eff6ff;">Bs {{ "%.2f"|format(r.fare) }}</span>
+                            </div>
+                            <div class="small fw-semibold" style="color: #0f172a;">
+                                {{ r.origin }} <i class="bi bi-arrow-right mx-1" style="color: #1d4ed8;"></i> {{ r.destination }}
+                            </div>
+                        </div>
+                        {% if r.observation %}
+                            <div class="small mt-2 pt-2" style="color: #475569; border-top: 1px solid #93c5fd;">{{ r.observation }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-3 small" style="color: #334155;">
+                    No hay rutas activas registradas todavía.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
 <!-- Tablero de Información en Tiempo Real de la Semana (Lunes a Sábado) -->
 <section id="tablero-semanal" class="py-5 reveal-on-scroll">
     <div class="container">
@@ -662,50 +701,6 @@
 
             <div id="boardEmptyFilterNotice" class="p-3 text-center small fw-semibold d-none" style="background-color: #e0f2fe; color: #1e3a8a; border-top: 1.5px solid #7dd3fc;">
                 No se encontraron grupos o rutas que coincidan con tu filtro.
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Tarifario Oficial de Rutas -->
-<section id="tarifario" class="py-4 reveal-on-scroll">
-    <div class="container">
-        <div class="celeste-section-card p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <h3 class="h5 fw-bold mb-1" style="color: #1e3a8a;">
-                        <i class="bi bi-signpost-split-fill me-2"></i>Rutas Activas y Tarifario Oficial
-                    </h3>
-                    <p class="small mb-0" style="color: #334155;">Recorridos vigentes y pasaje establecido para el usuario.</p>
-                </div>
-                <span class="badge rounded-pill px-3 py-2" style="background-color: #1d4ed8; color: #eff6ff;">
-                    {{ db_routes|length }} ruta(s) activa(s)
-                </span>
-            </div>
-
-            <div class="row g-3" id="routesTariffGrid">
-                {% for r in db_routes %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="celeste-inner-surface p-3 h-100 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                <span class="fw-bold" style="color: #1d4ed8;">{{ r.name }}</span>
-                                <span class="badge" style="background-color: #0284c7; color: #eff6ff;">Bs {{ "%.2f"|format(r.fare) }}</span>
-                            </div>
-                            <div class="small fw-semibold" style="color: #0f172a;">
-                                {{ r.origin }} <i class="bi bi-arrow-right mx-1" style="color: #1d4ed8;"></i> {{ r.destination }}
-                            </div>
-                        </div>
-                        {% if r.observation %}
-                            <div class="small mt-2 pt-2" style="color: #475569; border-top: 1px solid #93c5fd;">{{ r.observation }}</div>
-                        {% endif %}
-                    </div>
-                </div>
-                {% else %}
-                <div class="col-12 text-center py-3 small" style="color: #334155;">
-                    No hay rutas activas registradas todavía.
-                </div>
-                {% endfor %}
             </div>
         </div>
     </div>

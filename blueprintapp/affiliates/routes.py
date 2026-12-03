@@ -263,10 +263,11 @@ def listar():
 @login_required
 def crear():
     default_reg_date = date.today().strftime('%Y-%m-%d')
+    default_internal_number = _next_internal_number()
     roles_list = _get_all_roles()
 
     if request.method == 'POST':
-        internal_number = request.form.get('internal_number', '').strip().upper()
+        internal_number = _next_internal_number()
         name = request.form.get('name', '').strip()
         document_id = request.form.get('document_id', '').strip().upper()
         affiliate_type = request.form.get('affiliate_type', 'PROPIETARIO').strip().upper()
@@ -283,21 +284,13 @@ def crear():
         photo_data = request.form.get('photo_data', '').strip()
 
         # 1. Validaciones ANTES de agregar nada a la sesión de BD
-        if not internal_number or not name or not document_id:
-            flash('Número interno, nombre completo y documento de identidad son obligatorios.', 'warning')
+        if not name or not document_id:
+            flash('Nombre completo y documento de identidad son obligatorios.', 'warning')
             return render_template(
                 'affiliates/crear.html',
                 form_data=request.form,
                 default_reg_date=default_reg_date,
-                roles_list=roles_list,
-            )
-
-        if Affiliate.query.filter_by(internal_number=internal_number).first():
-            flash(f'El número interno "{internal_number}" ya está registrado en otro afiliado.', 'danger')
-            return render_template(
-                'affiliates/crear.html',
-                form_data=request.form,
-                default_reg_date=default_reg_date,
+                default_internal_number=internal_number,
                 roles_list=roles_list,
             )
 
@@ -307,6 +300,7 @@ def crear():
                 'affiliates/crear.html',
                 form_data=request.form,
                 default_reg_date=default_reg_date,
+                default_internal_number=internal_number,
                 roles_list=roles_list,
             )
 
@@ -317,6 +311,7 @@ def crear():
                     'affiliates/crear.html',
                     form_data=request.form,
                     default_reg_date=default_reg_date,
+                    default_internal_number=internal_number,
                     roles_list=roles_list,
                 )
             if not password:
@@ -325,6 +320,7 @@ def crear():
                     'affiliates/crear.html',
                     form_data=request.form,
                     default_reg_date=default_reg_date,
+                    default_internal_number=internal_number,
                     roles_list=roles_list,
                 )
 
@@ -378,11 +374,12 @@ def crear():
         except IntegrityError:
             db.session.rollback()
             _delete_old_photo(saved_photo)
-            flash('No se pudo guardar: verifica que el N° interno, CI o correo no estén repetidos.', 'danger')
+            flash('No se pudo guardar: verifica que el CI o correo no estén repetidos.', 'danger')
             return render_template(
                 'affiliates/crear.html',
                 form_data=request.form,
                 default_reg_date=default_reg_date,
+                default_internal_number=_next_internal_number(),
                 roles_list=roles_list,
             )
 
@@ -390,8 +387,21 @@ def crear():
         'affiliates/crear.html',
         form_data={},
         default_reg_date=default_reg_date,
+        default_internal_number=default_internal_number,
         roles_list=roles_list,
     )
+def _next_internal_number():
+    max_num = 0
+    rows = db.session.query(Affiliate.internal_number).filter(
+        Affiliate.internal_number.isnot(None)
+    ).all()
+    for (raw_val,) in rows:
+        digits = ''.join(ch for ch in str(raw_val) if ch.isdigit())
+        if digits:
+            num = int(digits)
+            if num > max_num:
+                max_num = num
+    return f"INT-{max_num + 1:03d}"
 
 @bp_affiliates.route('/<int:affiliate_id>/editar', methods=['GET', 'POST'])
 @login_required
